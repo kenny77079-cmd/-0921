@@ -10,7 +10,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icons/icon-180.png">
-<title>每日健康紀錄 v1.5.6</title>
+<link rel="icon" type="image/png" href="./icons/icon-192.png">
+<title>每日健康紀錄 v1.6.0</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
 :root{--primary-yellow:#f5a623;--primary-green:#00a65f;--bg-color:#f5f6f8;--card-bg:#fff;--text-dark:#333;--text-light:#888;--border-color:#eee;--diet-bg:#fffcf5;--advice-bg:#f1f8e9;--advice-bd:#c8e6c9}
@@ -55,6 +56,8 @@ body{background:var(--bg-color);color:var(--text-dark);display:flex;justify-cont
 .backup-banner{background:#fff3e0;color:#e65100;border:1px solid #ffcc80;border-radius:12px;padding:8px 12px;font-size:13px;font-weight:bold;margin-bottom:10px;cursor:pointer;text-align:center}
 .node-card{background:var(--bg-color);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.7}.node-card .hl{color:var(--primary-yellow)}
 .week-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.wk{background:var(--bg-color);border-radius:10px;padding:6px 10px}.wk-val{font-size:16px;font-weight:bold}
+.update-banner{display:none;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:calc(100% - 24px);max-width:456px;z-index:200;background:#263238;color:#fff;border-radius:14px;padding:10px 12px;align-items:center;gap:8px;box-shadow:0 4px 16px rgba(0,0,0,.3);font-size:14px;animation:slideUp .3s ease-out}.update-banner span{flex:1}.update-banner button{border:none;border-radius:16px;padding:6px 12px;font-weight:bold;font-size:13px;cursor:pointer}
+.install-tip{font-size:12px;color:var(--text-light);line-height:1.6;margin-top:8px;background:var(--bg-color);border-radius:8px;padding:6px 10px}
 .risk-card{border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:13px;line-height:1.6}.travel-badge{display:inline-block;padding:2px 7px;border-radius:12px;background:#e8f5e9;color:var(--primary-green);font-size:11px;font-weight:bold;vertical-align:middle}
 </style>
 </head>
@@ -65,7 +68,7 @@ body{background:var(--bg-color);color:var(--text-dark);display:flex;justify-cont
 <!-- 總覽：體重體脂 + 剩餘份量 -->
 <div class="card">
 <div class="hero-top">
-<span class="hero-title">📋 每日健康 <span class="travel-badge">v1.5.6</span></span>
+<span class="hero-title">📋 每日健康 <span class="travel-badge">v1.6.0</span></span>
 <select id="active-profile-select" onchange="switchProfile(this.value)"><option value="M">👨 男生版</option><option value="F">👩 女生版</option></select>
 <input type="date" id="date-selector" onchange="changeDate(this.value)"><span id="display-date-day"></span>
 </div>
@@ -144,10 +147,13 @@ body{background:var(--bg-color);color:var(--text-dark);display:flex;justify-cont
 <!-- 設定 -->
 <div class="card">
 <div class="card-header">系統設定與備份</div>
+<button id="install-btn" class="btn-fill btn-green" style="display:none;margin-bottom:8px" onclick="installApp()">📲 安裝到桌面</button><div id="install-tip" class="install-tip" style="display:none;margin:0 0 8px"></div>
 <div class="btn-row" style="margin-top:0"><button class="btn-outline" onclick="openSettings()">⚙️ 每日目標</button><button class="btn-outline" onclick="exportData()">💾 匯出</button><button class="btn-outline" onclick="document.getElementById('import-file').click()">📂 匯入<input type="file" id="import-file" style="display:none" accept=".json" onchange="importData(event)"></button></div>
 <div class="small-note" style="margin-top:8px;color:#d68910">⚠️ 資料皆儲存於本機，建議定期匯出備份。出國模式使用營養師指定活動量級距。<br><span id="last-backup-note"></span></div>
 </div>
 </div>
+
+<div id="update-banner" class="update-banner"><span id="update-text">🔄 有新版本可以更新</span><button style="background:transparent;color:#aaa" onclick="document.getElementById('update-banner').style.display='none'">稍後</button><button style="background:var(--primary-green);color:#fff" onclick="applyUpdate()">立即更新</button></div>
 
 <!-- Modals -->
 <div class="modal-overlay" id="adviceModal"><div class="modal-content"><button class="close-btn" onclick="closeModal('adviceModal')">×</button><div class="modal-title">編輯營養師建議</div><div class="input-group"><textarea id="input-advice" class="textarea-control" placeholder="請輸入..."></textarea></div><div class="modal-actions"><button class="btn-outline" onclick="closeModal('adviceModal')">取消</button><button class="btn-green btn-fill" onclick="saveAdvice()">儲存</button></div></div></div>
@@ -350,7 +356,7 @@ function saveWeight(){dailyData.weight=document.getElementById('input-weight').v
 /* v1.5.6：BMI、較前次、7日平均、節點提醒、本週摘要、備份提醒 */
 function findPrevRecord(dateStr,field){const rows=getAllHistory().filter(x=>x.date<dateStr&&x.data&&x.data[field]!==''&&x.data[field]!=null&&Number(x.data[field])>0);return rows.length?rows[rows.length-1]:null}
 function setDelta(id,cur,field,unit){const el=document.getElementById(id);if(!el)return;el.className='bs-sub';el.innerText='';if(!(Number(cur)>0))return;const p=findPrevRecord(currentDateStr,field);if(!p)return;const d=r2(Number(cur)-Number(p.data[field]));el.className='bs-sub '+(d<0?'down':d>0?'up':'');el.innerText=`較前次 ${d<0?'▼':d>0?'▲':'±'}${Math.abs(d).toFixed(1)}${unit}`}
-function renderBMI(){const el=document.getElementById('bmi-display');if(!el)return;const h=Number(userProfile&&userProfile.height)||0,w=Number(dailyData.weight);if(!h){el.innerHTML='<span style="cursor:pointer;text-decoration:underline" onclick="openSettings()">BMI：請設定身高</span>';return}if(!(w>0)){el.innerText='BMI --';return}const b=w/Math.pow(h/100,2);let t,c;if(b<18.5){t='過輕';c='#1e88e5'}else if(b<24){t='正常';c='var(--primary-green)'}else if(b<27){t='過重';c='#f57c00'}else{t='肥胖';c='#e53935'}el.innerHTML=`<span style="color:${c};font-weight:bold">BMI ${b.toFixed(1)} ${t}</span>`}
+function renderBMI(){const el=document.getElementById('bmi-display');if(!el)return;const h=Number(userProfile&&userProfile.height)||0,w=Number(dailyData.weight);if(!h){el.innerHTML='<span style="cursor:pointer;text-decoration:underline" onclick="openSettings()">＋設定身高</span>';return}if(!(w>0)){el.innerText='BMI --';return}const b=w/Math.pow(h/100,2);let t,c;if(b<18.5){t='過輕';c='#1e88e5'}else if(b<24){t='正常';c='var(--primary-green)'}else if(b<27){t='過重';c='#f57c00'}else{t='肥胖';c='#e53935'}el.innerHTML=`<span style="color:${c};font-weight:bold">BMI ${b.toFixed(1)} ${t}</span>`}
 function renderHeroAvg(){const el=document.getElementById('hero-avg');if(!el)return;const a=getAverageForDateIfRecorded(currentDateStr);if(a===null){el.innerHTML='';return}const d=new Date(`${currentDateStr}T00:00:00`);d.setDate(d.getDate()-7);const p=getAverageForDateIfRecorded(formatDate(d));let s=`📊 7日平均 <b>${a.toFixed(2)}</b> kg`;if(p!==null){const x=a-p;s+=`｜較上週 <b style="color:${x<0?'var(--primary-green)':x>0?'#e53935':'inherit'}">${x<0?'▼':x>0?'▲':'±'}${Math.abs(x).toFixed(2)} kg</b>`}el.innerHTML=s}
 function buildNodeReminder(diet){
  const avg=getWeightAverage7ForDate(realTodayStr);
@@ -507,7 +513,7 @@ function openSportHistory(){showHistory('🏃 運動歷史',getAllHistory().filt
 function switchTab(id,el){document.querySelectorAll('.tab-content,.tab-btn').forEach(n=>n.classList.remove('active'));document.getElementById(id).classList.add('active');el.classList.add('active')}
 
 /* Backup */
-function exportData(){const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('health_'))d[k]=localStorage.getItem(k)}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.download=`健康紀錄備份_v1.5.6_${formatDate(new Date())}.json`;a.click();localStorage.setItem('hb_last_export',String(Date.now()));renderBackupReminder()}
+function exportData(){const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('health_'))d[k]=localStorage.getItem(k)}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.download=`健康紀錄備份_v1.6.0_${formatDate(new Date())}.json`;a.click();localStorage.setItem('hb_last_export',String(Date.now()));renderBackupReminder()}
 function importData(e){const r=new FileReader();r.onload=function(ev){try{const d=JSON.parse(ev.target.result);let c=0;for(const k in d)if(k.startsWith('health_')){localStorage.setItem(k,d[k]);c++}alert(`✅ 成功還原 ${c} 筆資料！`);location.reload()}catch(err){alert('❌ 檔案格式錯誤！')}};if(e.target.files[0])r.readAsText(e.target.files[0]);e.target.value=''}
 
 // v1.5.4: iOS Safari / 主畫面 PWA 返回前景與跨午夜同步
@@ -533,12 +539,28 @@ document.getElementById('date-selector').value=currentDateStr;changeDate(current
 </script>
 
 <script>
-// GitHub Pages 子路徑相容：使用相對路徑註冊離線快取。
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('./service-worker.js').catch(function (err) {
-      console.warn('離線功能註冊失敗，線上功能仍可使用：', err);
-    });
+/* v1.6.0：安裝到桌面 + 新版本自動提醒（需放在 https 網站，例如 GitHub Pages） */
+let deferredInstall=null,waitingWorker=null;
+function isStandalone(){return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}
+function renderInstallUI(){const btn=document.getElementById('install-btn'),tip=document.getElementById('install-tip');if(!btn||!tip)return;btn.style.display='none';tip.style.display='none';if(isStandalone())return;const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);if(deferredInstall){btn.style.display='block';return}tip.style.display='block';if(!/^https?:$/.test(location.protocol))tip.innerText='📲 目前是直接開啟檔案，無法安裝。請把整個資料夾放到 GitHub Pages 等網站，用網址開啟後就能安裝到桌面。';else if(ios)tip.innerText='📲 iPhone：用 Safari 開啟 → 點下方「分享」→「加入主畫面」即可安裝。';else tip.innerText='📲 若沒看到安裝按鈕：點瀏覽器右上「⋮」→「安裝應用程式」或「加到主畫面」。'}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;renderInstallUI()});
+window.addEventListener('appinstalled',()=>{deferredInstall=null;renderInstallUI()});
+async function installApp(){if(!deferredInstall)return;deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;renderInstallUI()}
+function showUpdate(w){waitingWorker=w;const bn=document.getElementById('update-banner'),tx=document.getElementById('update-text');bn.style.display='flex';try{const ch=new MessageChannel();ch.port1.onmessage=ev=>{if(ev.data)tx.innerText=`🔄 有新版本 ${ev.data}，更新後資料不會遺失`};w.postMessage({type:'GET_VERSION'},[ch.port2])}catch(e){}}
+function applyUpdate(){if(waitingWorker)waitingWorker.postMessage('SKIP_WAITING');else location.reload()}
+renderInstallUI();
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+  let refreshing=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(refreshing)return;refreshing=true;location.reload()});
+  window.addEventListener('load',async()=>{
+    try{
+      const reg=await navigator.serviceWorker.register('./service-worker.js',{updateViaCache:'none'});
+      if(reg.waiting&&navigator.serviceWorker.controller)showUpdate(reg.waiting);
+      reg.addEventListener('updatefound',()=>{const w=reg.installing;if(!w)return;w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)showUpdate(w)})});
+      const check=()=>reg.update().catch(()=>{});
+      document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()});
+      setInterval(check,30*60*1000);
+    }catch(err){console.warn('離線／更新功能註冊失敗，線上功能仍可使用：',err)}
   });
 }
 </script>
