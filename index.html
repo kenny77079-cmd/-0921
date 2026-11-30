@@ -13,7 +13,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <link rel="icon" type="image/png" href="./icon-192.png">
-<title>每日健康紀錄 v1.6.5</title>
+<title>每日健康紀錄 v1.6.6</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
 :root{--primary-yellow:#f5a623;--primary-green:#00a65f;--bg-color:#f5f6f8;--card-bg:#fff;--text-dark:#333;--text-light:#888;--border-color:#eee;--diet-bg:#fffcf5;--advice-bg:#f1f8e9;--advice-bd:#c8e6c9}
@@ -73,7 +73,7 @@ body{background:var(--bg-color);color:var(--text-dark);display:flex;justify-cont
 <!-- 總覽：體重體脂 + 剩餘份量 -->
 <div class="card">
 <div class="hero-top">
-<span class="hero-title">📋 每日健康 <span class="travel-badge">v1.6.5</span></span>
+<span class="hero-title">📋 每日健康 <span class="travel-badge">v1.6.6</span></span>
 <select id="active-profile-select" onchange="switchProfile(this.value)"><option value="M">👨 男生版</option><option value="F">👩 女生版</option></select>
 <input type="date" id="date-selector" onchange="changeDate(this.value)"><span id="display-date-day"></span>
 </div>
@@ -160,6 +160,8 @@ body{background:var(--bg-color);color:var(--text-dark);display:flex;justify-cont
 
 <div id="update-banner" class="update-banner"><span id="update-text">🔄 有新版本可以更新</span><button style="background:transparent;color:#aaa" onclick="document.getElementById('update-banner').style.display='none'">稍後</button><button style="background:var(--primary-green);color:#fff" onclick="applyUpdate()">立即更新</button></div>
 
+<div class="modal-overlay" id="reduceModal"><div class="modal-content"><div class="modal-title">⬇️ 體重回彈提醒</div><div id="reduce-text" style="font-size:14px;line-height:1.8"></div><div class="modal-actions"><button class="btn-outline" onclick="snoozeReduce()">暫時不要</button><button class="btn-fill" style="background:#e53935" onclick="applyReduce()">依建議減量</button></div></div></div>
+
 <!-- Modals -->
 <div class="modal-overlay" id="adviceModal"><div class="modal-content"><button class="close-btn" onclick="closeModal('adviceModal')">×</button><div class="modal-title">編輯營養師建議</div><div class="input-group"><textarea id="input-advice" class="textarea-control" placeholder="請輸入..."></textarea></div><div class="modal-actions"><button class="btn-outline" onclick="closeModal('adviceModal')">取消</button><button class="btn-green btn-fill" onclick="saveAdvice()">儲存</button></div></div></div>
 
@@ -228,6 +230,13 @@ body{background:var(--bg-color);color:var(--text-dark);display:flex;justify-cont
 <div class="target-setting-row"><label>🏁 初始體重</label><input type="number" id="setting-initial-weight" class="input-control" step=".1"></div><div class="target-setting-row"><label>🏁 初始體脂</label><input type="number" id="setting-initial-fat" class="input-control" step=".1"></div><div style="border-top:1px dashed var(--border-color);margin:15px 0"></div>
 <div class="target-setting-row"><label>🎯 目標體重</label><input type="number" id="setting-weight" class="input-control" step=".1"></div><div class="target-setting-row" id="setting-water-row" style="display:none"><label>💧 每日水量（自動計算）</label><input type="number" id="setting-water" class="input-control" step="100" readonly></div><div class="target-setting-row"><label>🍚 一般日主食</label><input type="number" id="setting-carbs" class="input-control" step=".5"></div><div class="target-setting-row"><label>🥩 一般日肉類</label><input type="number" id="setting-meat" class="input-control" step=".5"></div><div class="target-setting-row"><label>🍎 一般日水果</label><input type="number" id="setting-fruit" class="input-control" step="1"></div><div class="target-setting-row"><label>🥬 每日蔬菜</label><input type="number" id="setting-veg" class="input-control" step="1"></div>
 <div class="target-setting-row" style="justify-content:flex-start;align-items:flex-start;margin-top:12px"><label style="flex:1"><input type="checkbox" id="setting-auto-weight-adjust"> 依「14天節點」自動檢視主食／肉類／水果</label></div><div class="small-note" style="margin-top:4px">預設關閉。開啟後以當下7日平均體重建立第一節點，觀察14天；第一次若下降至少0.5 kg且期間沒有從最低7日平均回彈超過0.5 kg，增加1主、1肉、1果。之後不會每下降0.5 kg就加份量：需再下降至少4 kg至下一個體重門檻，且新一輪14天仍下降至少0.5 kg、期間沒有回彈超過0.5 kg，才可再次增加。若回彈超過0.5 kg，維持份數並提醒。飲水量仍獨立使用7日平均體重×31～34 ml；男女節點分開儲存。手動修改的份數會立即生效，節點加成另外疊加在上面。</div>
+<div style="border-top:1px dashed var(--border-color);margin:15px 0 10px"></div>
+<div style="font-size:14px;font-weight:bold;margin-bottom:6px">✈️ 出國模式份量（<span id="travel-set-profile"></span>專用）</div>
+<div style="display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:6px;align-items:center;font-size:12px;color:var(--text-light);text-align:center"><span></span><span>主食</span><span>肉類</span><span>水果</span>
+<span style="text-align:left">🏨 整天室內</span><input type="number" step=".5" id="tr-indoor-carbs" class="input-control" style="padding:6px"><input type="number" step=".5" id="tr-indoor-meat" class="input-control" style="padding:6px"><input type="number" step=".5" id="tr-indoor-fruit" class="input-control" style="padding:6px">
+<span style="text-align:left">🚶 半戶外</span><input type="number" step=".5" id="tr-halfOutdoor-carbs" class="input-control" style="padding:6px"><input type="number" step=".5" id="tr-halfOutdoor-meat" class="input-control" style="padding:6px"><input type="number" step=".5" id="tr-halfOutdoor-fruit" class="input-control" style="padding:6px">
+<span style="text-align:left">🚶‍♂️ 整天走路</span><input type="number" step=".5" id="tr-walking-carbs" class="input-control" style="padding:6px"><input type="number" step=".5" id="tr-walking-meat" class="input-control" style="padding:6px"><input type="number" step=".5" id="tr-walking-fruit" class="input-control" style="padding:6px"></div>
+<div class="small-note" id="reduce-rule-note" style="margin-top:8px"></div>
 <div class="modal-actions"><button class="btn-outline" onclick="closeModal('settingsModal')">取消</button><button class="btn-green btn-fill" onclick="saveSettings()">儲存目標</button></div></div></div>
 
 <div class="modal-overlay" id="cheatSheetModal"><div class="modal-content" style="max-width:480px"><button class="close-btn" onclick="closeModal('cheatSheetModal')">×</button><div class="modal-title">營養師食物克數表 v1.3</div><div class="tab-header" style="overflow-x:auto;white-space:nowrap;padding-bottom:5px"><div class="tab-btn active" onclick="switchTab('tab-carbs',this)">主食類</div><div class="tab-btn" onclick="switchTab('tab-meat',this)">肉類與奶</div><div class="tab-btn" onclick="switchTab('tab-fruit',this)">水果類</div><div class="tab-btn" style="color:#d68910" onclick="switchTab('tab-rules',this)">⚠️最新規則</div></div>
@@ -243,7 +252,7 @@ body{background:var(--bg-color);color:var(--text-dark);display:flex;justify-cont
 const days=['日','一','二','三','四','五','六'];
 function formatDate(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 let realTodayStr=formatDate(new Date());let currentDateStr=realTodayStr,dailyData={};
-let activeProfile=localStorage.getItem('health_active_profile')||'M';
+let activeProfile=(()=>{try{const q=new URLSearchParams(location.search).get('p');if(q==='F'||q==='M'){localStorage.setItem('health_active_profile',q);return q}}catch(e){}const saved=localStorage.getItem('health_active_profile');if(saved==='F'||saved==='M')return saved;let hasF=false,hasM=false;for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i)||'';if(k.startsWith('health_record_F_'))hasF=true;else if(k.startsWith('health_record_M_')||/^health_record_\d{4}-/.test(k))hasM=true}const p=hasF&&!hasM?'F':'M';if(hasF||hasM)localStorage.setItem('health_active_profile',p);return p})();
 if(!['M','F'].includes(activeProfile))activeProfile='M';
 const defaultTargets={M:{targetWeight:72.6,initialWeight:72.6,initialFat:0,water:2400,carbs:13,meat:8,fruit:2,veg:2},F:{targetWeight:49.7,initialWeight:49.7,initialFat:0,water:1650,carbs:8,meat:7,fruit:2,veg:1.5}};
 let targets=JSON.parse(localStorage.getItem(`health_targets_${activeProfile}`))||JSON.parse(localStorage.getItem('health_targets'))||defaultTargets[activeProfile];
@@ -254,7 +263,7 @@ let customChips=JSON.parse(localStorage.getItem('health_custom_chips'))||[];
 
 function storageKey(date){return `health_record_${activeProfile}_${date}`}
 function legacyStorageKey(date){return `health_record_${date}`}
-function switchProfile(profile){if(profile===activeProfile){localStorage.setItem('health_active_profile',profile);return;}localStorage.setItem(`health_targets_${activeProfile}`,JSON.stringify(targets));activeProfile=profile;invalidateHistory();localStorage.setItem('health_active_profile',activeProfile);targets={...defaultTargets[activeProfile],...(JSON.parse(localStorage.getItem(`health_targets_${activeProfile}`))||{})};userProfile=JSON.parse(localStorage.getItem(`health_user_profile_${activeProfile}`))||{gender:activeProfile,age:'',height:'',weight:activeProfile==='M'?72.6:49.7};document.getElementById('active-profile-select').value=activeProfile;loadDataForDate(currentDateStr);updateUI();}
+function switchProfile(profile){reduceChecked=false;if(profile===activeProfile){localStorage.setItem('health_active_profile',profile);return;}localStorage.setItem(`health_targets_${activeProfile}`,JSON.stringify(targets));activeProfile=profile;invalidateHistory();localStorage.setItem('health_active_profile',activeProfile);targets={...defaultTargets[activeProfile],...(JSON.parse(localStorage.getItem(`health_targets_${activeProfile}`))||{})};userProfile=JSON.parse(localStorage.getItem(`health_user_profile_${activeProfile}`))||{gender:activeProfile,age:'',height:'',weight:activeProfile==='M'?72.6:49.7};document.getElementById('active-profile-select').value=activeProfile;loadDataForDate(currentDateStr);updateUI();}
 function r2(n){return Math.round((Number(n)||0)*100)/100}
 let historyCache=null;function invalidateHistory(){historyCache=null}
 function readRecord(ds){try{return JSON.parse(localStorage.getItem(storageKey(ds))||'null')}catch(e){return null}}
@@ -336,7 +345,15 @@ function evaluateWeightNode(){
  localStorage.setItem(key,JSON.stringify(node));return node;
 }
 function getDynamicTargets(){const avg=getWeightAverage7(),baseCarbs=Number(targets.carbs),baseMeat=Number(targets.meat),baseFruit=Number(targets.fruit);if(localStorage.getItem(`health_auto_weight_adjust_${activeProfile}`)!=='true')return{carbs:baseCarbs,meat:baseMeat,fruit:baseFruit,reason:`依手動設定目標；飲食節點自動調整關閉。7日平均 ${avg.toFixed(2)} kg 僅用於飲水計算`};const node=evaluateWeightNode();if(!node)return{carbs:baseCarbs,meat:baseMeat,fruit:baseFruit,reason:'節點尚未建立；回到今天的日期即會自動建立'};const bonus=`節點加成 +${node.bonusCarbs}主 +${node.bonusMeat}肉 +${node.bonusFruit}果`;return{carbs:baseCarbs+node.bonusCarbs,meat:baseMeat+node.bonusMeat,fruit:baseFruit+node.bonusFruit,reason:`14天節點追蹤｜本輪節點 ${Number(node.weight).toFixed(2)} kg（${node.date}）｜${bonus}｜${node.firstIncreaseDone?'下一次門檻 '+Number(node.nextIncreaseAtWeight).toFixed(2)+' kg':'首次14天檢視，下降達0.5 kg且無回彈即可增加'}｜目前7日平均 ${avg.toFixed(2)} kg｜${node.notice||'觀察期內維持目前份數'}${currentDateStr!==realTodayStr?'｜（查看其他日期：節點唯讀）':''}`}}
-function getTravelTargets(){switch(dailyData.travelMode){case'Indoor':case'indoor':return{carbs:12,meat:8,fruit:2};case'halfOutdoor':return{carbs:13,meat:9,fruit:2};case'walking':return{carbs:14,meat:10,fruit:2};default:return getDynamicTargets()}}
+/* v1.6.6：男女各自的營養師規則（食物解碼共用） */
+const PROFILE_RULES={
+ M:{name:'男生版',reduce:{carbs:12,meat:7,fruit:2},friedMax:2,mealMax:{morning:4,noon:4,night:4},carbFruitMax:null,meatVegHalf:null,minMeat:null,dinnerMin:null,lunchGteDinner:false,noSnackAfterDinner:false,fastingHours:null,travelFriedDays:2,
+   travelDefault:{indoor:{carbs:12,meat:8,fruit:2},halfOutdoor:{carbs:13,meat:9,fruit:2},walking:{carbs:14,meat:10,fruit:2}}},
+ F:{name:'女生版',reduce:{carbs:7,meat:6,fruit:2},friedMax:0,mealMax:{morning:3,noon:4,night:3},carbFruitMax:4,meatVegHalf:4,minMeat:5,dinnerMin:{carbs:2,meat:2},lunchGteDinner:true,noSnackAfterDinner:true,fastingHours:5,travelFriedDays:0,travelDefault:null}
+};
+function R(){return PROFILE_RULES[activeProfile]||PROFILE_RULES.M}
+function getTravelSet(){let saved=null;try{saved=JSON.parse(localStorage.getItem(`health_travel_targets_${activeProfile}`)||'null')}catch(e){}if(saved)return saved;const d=R().travelDefault;if(d)return d;const b={carbs:Number(targets.carbs),meat:Number(targets.meat),fruit:Number(targets.fruit)};return{indoor:{...b},halfOutdoor:{...b},walking:{...b},_unset:true}}
+function getTravelTargets(){const m=dailyData.travelMode==='Indoor'?'indoor':dailyData.travelMode;if(m&&m!=='normal'){const t=getTravelSet()[m];if(t)return{carbs:Number(t.carbs),meat:Number(t.meat),fruit:Number(t.fruit)}}return getDynamicTargets()}
 function calculateDiet(){const tHours=dailyData.sports.reduce((s,x)=>s+Number(x.hours||0),0),t=getTravelTargets();let boostCarbs=0,boostMeat=0;if(dailyData.travelMode==='normal'){dailyData.sports.forEach(x=>{if(x.strengthServing){boostCarbs+=Number(x.hours||0);boostMeat+=Number(x.hours||0)*2}})}const targetFruit=t.fruit;return{remainCarbs:t.carbs+boostCarbs-Number(dailyData.dietConsumed.carbs),remainMeat:t.meat+boostMeat-Number(dailyData.dietConsumed.meat),remainFruit:targetFruit-Number(dailyData.dietConsumed.fruit),remainVeg:Number(targets.veg)-Number(dailyData.dietConsumed.veg),totalHours:tHours,boostCarbs,boostMeat,targetCarbs:t.carbs+boostCarbs,targetMeat:t.meat+boostMeat,targetFruit,weightAverage:getWeightAverage7(),targetReason:t.reason||''}}
 function calculateWater(){const h=dailyData.sports.reduce((s,x)=>s+Number(x.hours||0),0),avg=getWeightAverage7(),min=Math.round(avg*31),max=Math.round(avg*34);return{currentWaterTarget:max,minWaterTarget:min,maxWaterTarget:max,weightAverage:avg,adviceVal:0,totalHours:h,baseWater:min}}
 function updateDietBox(k,v){v=r2(v);const box=document.getElementById(`box-${k}`),lbl=document.getElementById(`lbl-${k}`),val=document.getElementById(`val-${k}`);box.className='diet-item-modern';if(v>0){box.classList.add('status-remain');lbl.innerText='剩餘';val.innerText=formatNumber(v)}else if(v<0){box.classList.add('status-exceed');lbl.innerText='超過';val.innerText=formatNumber(Math.abs(v))}else{box.classList.add('status-zero');lbl.innerText='剩餘';val.innerText='0'}}
@@ -346,17 +363,22 @@ function analyzeDietRisk(){
 const diet=calculateDiet(),w=[];const meatOver=Number(dailyData.dietConsumed.meat)-Number(diet.targetMeat);
 if(meatOver>=3)w.push({level:'danger',title:'🥩 肉類明顯超量',text:`今日肉類已超過目標約 ${formatNumber(meatOver)} 份。營養師目前特別提醒：肉類超量約 3 份時，需要優先檢查。`});
 if(dailyData.travelMode!=='normal'&&Number(dailyData.breakfastMeat||0)>2)w.push({level:'warning',title:'🍳 早餐肉類偏多',text:`出國期間早餐肉類建議不超過 2 份，今天早餐已記錄 ${formatNumber(dailyData.breakfastMeat)} 份。`});
-if(Number(dailyData.friedMeat||0)>2)w.push({level:'danger',title:'🍟 炸物超過上限',text:`炸物一天最多代替2肉，今天已累計 ${formatNumber(dailyData.friedMeat)} 肉。`});
-if(dailyData.travelMode!=='normal'){const fd=countTravelFriedDays();if(fd>2)w.push({level:'danger',title:'🍟 出國炸物天數超過',text:`這趟出國已有 ${fd} 天吃炸物，營養師上限為 2 天。`})}
+if(R().friedMax===0){if(dailyData.friedUsed)w.push({level:'danger',title:'🍟 今天有吃炸物',text:'營養師建議不吃炸物，明天記得避開。'})}else if(Number(dailyData.friedMeat||0)>R().friedMax)w.push({level:'danger',title:'🍟 炸物超過上限',text:`炸物一天最多代替${R().friedMax}肉，今天已累計 ${formatNumber(dailyData.friedMeat)} 肉。`});
+if(dailyData.travelMode!=='normal'&&R().travelFriedDays>0){const fd=countTravelFriedDays();if(fd>2)w.push({level:'danger',title:'🍟 出國炸物天數超過',text:`這趟出國已有 ${fd} 天吃炸物，營養師上限為 2 天。`})}
 const prev=getPreviousDayRecord(currentDateStr);
 if(prev&&dailyData.fat!==''&&prev.fat!==''){
 const fr=Number(dailyData.fat)-Number(prev.fat),wc=Number(dailyData.weight)-Number(prev.weight);
 if(fr>=.1&&Math.abs(wc)<=.2)w.push({level:'info',title:'📈 體脂上升、體重沒有明顯變化',text:`體脂較前一天 +${fr.toFixed(1)}%，但體重變化僅 ${wc>=0?'+':''}${wc.toFixed(1)} kg。先不要急著減少主食，優先檢查油脂偏高、澱粉突然降低或肉類超量。`})
 }
+{const rr=R(),ml=dailyData.meals||emptyMeals(),isToday=currentDateStr===realTodayStr,now=new Date(),h=now.getHours()+now.getMinutes()/60;
+if(rr.minMeat&&isToday&&h>=18&&Number(dailyData.dietConsumed.meat)<rr.minMeat)w.push({level:'info',title:`🥩 肉類還不到 ${rr.minMeat} 份`,text:`今天目前 ${formatNumber(dailyData.dietConsumed.meat)} 肉。營養師提醒：肉類不低於${rr.minMeat}肉，容易水腫。`});
+if(rr.dinnerMin&&Number(ml.night.c)+Number(ml.night.m)>0&&(Number(ml.night.c)<rr.dinnerMin.carbs||Number(ml.night.m)<rr.dinnerMin.meat))w.push({level:'info',title:'🌙 晚餐份量偏少',text:`晚餐至少要有 ${rr.dinnerMin.carbs}主 ${rr.dinnerMin.meat}肉，避免飢餓感（目前 ${formatNumber(ml.night.c)}主 ${formatNumber(ml.night.m)}肉）。`});
+if(rr.lunchGteDinner&&Number(ml.night.c)>0&&Number(ml.noon.c)<Number(ml.night.c))w.push({level:'warning',title:'🍚 晚餐主食比午餐多',text:`主食午餐要大於或等於晚餐（午餐 ${formatNumber(ml.noon.c)}主／晚餐 ${formatNumber(ml.night.c)}主），主食避免集中在晚上。`});
+if(rr.fastingHours&&isToday&&dailyData.lastMealTime&&h>=8&&h<20){const gap=(now-new Date(dailyData.lastMealTime))/3600000;if(gap>rr.fastingHours)w.push({level:'info',title:'⏰ 空腹太久了',text:`距離上一餐已經 ${gap.toFixed(1)} 小時，營養師建議空腹不超過${rr.fastingHours}小時。`})}}
 return w}
 function countTravelFriedDays(){let n=0;const d=new Date(`${currentDateStr}T00:00:00`);for(let i=0;i<60;i++){const ds=formatDate(d),rec=ds===currentDateStr?dailyData:readRecord(ds);if(!rec||!rec.travelMode||rec.travelMode==='normal')break;if(Number(rec.friedMeat||0)>0)n++;d.setDate(d.getDate()-1)}return n}
 function renderDietRisk(){const p=document.getElementById('diet-risk-panel'),ws=analyzeDietRisk();if(!ws.length){p.style.display='none';p.innerHTML='';return}p.style.display='block';p.innerHTML=ws.map(w=>{let bg='#fff8e1',bd='#ffe082',c='#d68910';if(w.level==='danger'){bg='#ffebee';bd='#ffcdd2';c='#c62828'}if(w.level==='info'){bg='#e3f2fd';bd='#bbdefb';c='#1565c0'}return `<div class="risk-card" style="background:${bg};border:1px solid ${bd};color:${c}"><b>${w.title}</b><div>${w.text}</div></div>`}).join('')}
-function updateTravelModeUI(){const s=document.getElementById('travel-mode-select'),n=document.getElementById('travel-mode-note');if(!s)return;s.value=dailyData.travelMode||'normal';n.innerText={normal:'一般日：使用設定目標；運動會另外增加主食與肉類。',indoor:'整天室內：12主 / 8肉 / 2果。',halfOutdoor:'半戶外半室內：13主 / 9肉 / 2果。',walking:'整天走路：14主 / 10肉 / 2果。'}[dailyData.travelMode]||''}
+function updateTravelModeUI(){const s=document.getElementById('travel-mode-select'),n=document.getElementById('travel-mode-note');if(!s)return;const ts=getTravelSet(),f=t=>`${formatNumber(t.carbs)}主 / ${formatNumber(t.meat)}肉 / ${formatNumber(t.fruit)}果`,lab={indoor:'🏨 出國｜整天室內',halfOutdoor:'🚶 出國｜半戶外半室內',walking:'🚶‍♂️ 出國｜整天走路'};Object.keys(lab).forEach(k=>{const o=s.querySelector(`option[value="${k}"]`);if(o)o.textContent=`${lab[k]}：${f(ts[k])}`});s.value=(dailyData.travelMode==='Indoor'?'indoor':dailyData.travelMode)||'normal';const m=s.value;n.innerText=m==='normal'?'一般日：使用設定目標；運動會另外增加主食與肉類。':`${lab[m].replace(/^\S+ /,'')}：${f(ts[m])}（${R().name}專用）${ts._unset?'｜⚠️ 尚未設定出國份量，暫用一般日份量，請到「⚙️ 每日目標」設定':''}`}
 function changeTravelMode(v){dailyData.travelMode=v;saveData()}
 
 function updateUI(){
@@ -374,11 +396,18 @@ const tg={carbs:diet.targetCarbs,meat:diet.targetMeat,fruit:diet.targetFruit,veg
 const ml=document.getElementById('hero-mode-label');if(ml)ml.innerText={normal:'🏠 一般日',indoor:'🏨 出國・室內',halfOutdoor:'🚶 出國・半戶外',walking:'🚶‍♂️ 出國・整天走路'}[dailyData.travelMode]||'';
 document.getElementById('main-poop').innerText=dailyData.poop.count>0?`${dailyData.poop.count}次 (${dailyData.poop.status})`:'尚未填寫';
 updateTravelModeUI();renderDietRisk();renderDietEntries();
-renderBMI();setDelta('weight-delta',dailyData.weight,'weight',' kg');setDelta('fat-delta',dailyData.fat,'fat','%');renderHeroAvg();renderWeekSummary();renderBackupReminder()
+renderBMI();setDelta('weight-delta',dailyData.weight,'weight',' kg');setDelta('fat-delta',dailyData.fat,'fat','%');renderHeroAvg();renderWeekSummary();renderBackupReminder();setTimeout(checkReboundReduce,600)
 }
 
 function saveAdvice(){dailyData.advice=document.getElementById('input-advice').value;saveData();closeModal('adviceModal')}
 function saveWeight(){dailyData.weight=document.getElementById('input-weight').value;dailyData.fat=document.getElementById('input-fat').value;saveData();closeModal('weightModal')}
+
+/* v1.6.6：兩週平均回彈 > 1 kg 詢問減量 */
+function avg14(endStr){const e=new Date(`${endStr}T00:00:00`),st=new Date(e);st.setDate(e.getDate()-13);const a=formatDate(st),v=getAllHistory().filter(x=>x.date>=a&&x.date<=endStr&&x.data&&Number(x.data.weight)>0).map(x=>Number(x.data.weight));return v.length>=4?v.reduce((p,q)=>p+q,0)/v.length:null}
+let reduceChecked=false,reduceInfo=null;
+function checkReboundReduce(){if(reduceChecked||currentDateStr!==realTodayStr)return;reduceChecked=true;const snooze=localStorage.getItem(`health_reduce_snooze_${activeProfile}`);if(snooze&&snooze>=realTodayStr)return;const now=avg14(realTodayStr),pd=new Date(`${realTodayStr}T00:00:00`);pd.setDate(pd.getDate()-14);const prev=avg14(formatDate(pd));if(now===null||prev===null||now-prev<=1)return;const rd=R().reduce,cur=getDynamicTargets();if(Number(cur.carbs)<=rd.carbs&&Number(cur.meat)<=rd.meat&&Number(cur.fruit)<=rd.fruit)return;reduceInfo={now,prev};document.getElementById('reduce-text').innerHTML=`${R().name}：近 14 天平均體重 <b>${now.toFixed(2)} kg</b>，比前 14 天（${prev.toFixed(2)} kg）高出 <b style="color:#e53935">${(now-prev).toFixed(2)} kg</b>。<br><br>依營養師建議（體重上升時），一般日份量改為：<br><b style="font-size:17px">${rd.carbs}主 ${rd.meat}肉 ${rd.fruit}果</b><br><span class="small-note">目前一般日 ${formatNumber(cur.carbs)}主 ${formatNumber(cur.meat)}肉 ${formatNumber(cur.fruit)}果。選「暫時不要」會 7 天後再提醒。</span>`;openModal('reduceModal')}
+function snoozeReduce(days=7){const d=new Date(`${realTodayStr}T00:00:00`);d.setDate(d.getDate()+days);localStorage.setItem(`health_reduce_snooze_${activeProfile}`,formatDate(d));closeModal('reduceModal')}
+function applyReduce(){const rd=R().reduce,auto=localStorage.getItem(`health_auto_weight_adjust_${activeProfile}`)==='true';if(auto){const nd=migrateNode(getWeightNode())||{};const av=getWeightAverage7ForDate(realTodayStr);Object.assign(nd,{date:realTodayStr,weight:av,lowest:av,bonusCarbs:rd.carbs-Number(targets.carbs),bonusMeat:rd.meat-Number(targets.meat),bonusFruit:rd.fruit-Number(targets.fruit),notice:`⬇️ ${realTodayStr} 兩週平均回彈超過 1 kg，依營養師建議減量為 ${rd.carbs}主 ${rd.meat}肉 ${rd.fruit}果，從今天重新觀察 14 天。`});if(nd.firstIncreaseDone===undefined)nd.firstIncreaseDone=false;if(nd.nextIncreaseAtWeight===undefined)nd.nextIncreaseAtWeight=null;localStorage.setItem(getWeightNodeKey(),JSON.stringify(nd))}else{targets={...targets,carbs:rd.carbs,meat:rd.meat,fruit:rd.fruit};localStorage.setItem(`health_targets_${activeProfile}`,JSON.stringify(targets))}snoozeReduce(14);updateUI();alert(`✅ 已減量為一般日 ${rd.carbs}主 ${rd.meat}肉 ${rd.fruit}果`)}
 
 /* v1.5.6：BMI、較前次、7日平均、節點提醒、本週摘要、備份提醒 */
 function findPrevRecord(dateStr,field){const rows=getAllHistory().filter(x=>x.date<dateStr&&x.data&&x.data[field]!==''&&x.data[field]!=null&&Number(x.data[field])>0);return rows.length?rows[rows.length-1]:null}
@@ -399,9 +428,9 @@ function buildNodeReminder(diet){
  else if(gap<=0)status=`✅ 已達標！保持到 ${dueStr} 就會 +1主 +1肉 +1果`;
  else status=`還差 <b class="hl">${gap.toFixed(2)} kg</b>`;
  const why=node.firstIncreaseDone?`（本輪節點 −0.5 kg 與下次門檻 ${Number(node.nextIncreaseAtWeight).toFixed(2)} kg 取較低者）`:`（本輪節點 ${Number(node.weight).toFixed(2)} kg −0.5 kg）`;
- return `<div class="node-card"><b>⏳ 份量調整提醒</b>｜距檢視還有 <b class="hl">${left} 天</b>（${dueStr}）<br>🎯 7日平均需降到 <b>≤ ${need.toFixed(2)} kg</b>，目前 ${avg.toFixed(2)} kg → ${status}<div class="small-note">${why}</div>🛡️ 期間別超過 <b>${limit.toFixed(2)} kg</b>（最低點 ${lowest.toFixed(2)} +0.5 回彈線）<br>➕ 目前節點加成：+${node.bonusCarbs}主 +${node.bonusMeat}肉 +${node.bonusFruit}果${dailyData.travelMode!=='normal'?'<br>✈️ 出國模式期間採固定級距，節點加成暫不套用':''}${node.notice?`<details style="margin-top:4px"><summary style="cursor:pointer;color:var(--text-light);font-size:12px">上次檢視結果</summary><div class="small-note">${escapeHTML(node.notice)}</div></details>`:''}</div>`
+ return `<div class="node-card"><b>⏳ 份量調整提醒</b>｜距檢視還有 <b class="hl">${left} 天</b>（${dueStr}）<br>🎯 7日平均需降到 <b>≤ ${need.toFixed(2)} kg</b>，目前 ${avg.toFixed(2)} kg → ${status}<div class="small-note">${why}</div>🛡️ 期間別超過 <b>${limit.toFixed(2)} kg</b>（最低點 ${lowest.toFixed(2)} +0.5 回彈線）<br>➕ 目前節點調整：${[['主',node.bonusCarbs],['肉',node.bonusMeat],['果',node.bonusFruit]].map(([u,v])=>`${Number(v)>=0?'+':''}${formatNumber(v)}${u}`).join(' ')}${dailyData.travelMode!=='normal'?'<br>✈️ 出國模式期間採固定級距，節點加成暫不套用':''}${node.notice?`<details style="margin-top:4px"><summary style="cursor:pointer;color:var(--text-light);font-size:12px">上次檢視結果</summary><div class="small-note">${escapeHTML(node.notice)}</div></details>`:''}</div>`
 }
-function dayDietTarget(rec){const tm=rec.travelMode||'normal';let c,m,f;if(tm==='indoor'||tm==='Indoor'){c=12;m=8;f=2}else if(tm==='halfOutdoor'){c=13;m=9;f=2}else if(tm==='walking'){c=14;m=10;f=2}else{const node=localStorage.getItem(`health_auto_weight_adjust_${activeProfile}`)==='true'?migrateNode(getWeightNode()):null;c=Number(targets.carbs)+(node?node.bonusCarbs:0);m=Number(targets.meat)+(node?node.bonusMeat:0);f=Number(targets.fruit)+(node?node.bonusFruit:0);(rec.sports||[]).forEach(x=>{if(x.strengthServing){c+=Number(x.hours||0);m+=Number(x.hours||0)*2}})}return{c,m,f}}
+function dayDietTarget(rec){const tm=(rec.travelMode==='Indoor'?'indoor':rec.travelMode)||'normal';let c,m,f;const ts=getTravelSet();if(tm!=='normal'&&ts[tm]){c=Number(ts[tm].carbs);m=Number(ts[tm].meat);f=Number(ts[tm].fruit)}else{const node=localStorage.getItem(`health_auto_weight_adjust_${activeProfile}`)==='true'?migrateNode(getWeightNode()):null;c=Number(targets.carbs)+(node?node.bonusCarbs:0);m=Number(targets.meat)+(node?node.bonusMeat:0);f=Number(targets.fruit)+(node?node.bonusFruit:0);(rec.sports||[]).forEach(x=>{if(x.strengthServing){c+=Number(x.hours||0);m+=Number(x.hours||0)*2}})}return{c,m,f}}
 function renderWeekSummary(){
  const box=document.getElementById('week-summary'),rg=document.getElementById('week-range');if(!box)return;
  const cur=new Date(`${currentDateStr}T00:00:00`),mon=new Date(cur);mon.setDate(cur.getDate()-((cur.getDay()+6)%7));const sun=new Date(mon);sun.setDate(mon.getDate()+6);
@@ -456,12 +485,19 @@ const DIETITIAN_FOODS=[
 {name:'豆乾',unit:'35g',m:1},{name:'鰻魚',unit:'1片',m:3},{name:'炸排骨（掌心大）',unit:'1塊',m:3,note:'炸的油脂已含在內'},
 {name:'文旦',unit:'5片',f:1},{name:'大白柚／紅柚',unit:'3片',f:1},
 {name:'超商草莓吐司',unit:'1份',c:2,f:1},{name:'蛋糕',unit:'50g',c:0.5,m:1,f:0.5},
-{name:'派類',unit:'2指寬×食指高',c:0.5,m:1,f:1},{name:'羅宋麵包',unit:'456 kcal',c:4,m:2,f:0.5,kcal:456}
+{name:'派類',unit:'2指寬×食指高',c:0.5,m:1,f:1},{name:'羅宋麵包',unit:'456 kcal',c:4,m:2,f:0.5,kcal:456},
+{g:'F',name:'蛋黃酥',unit:'1個',c:2,m:1,f:1,note:'白天吃，避免晚上吃'},{g:'F',name:'杯子蛋糕',unit:'1個',c:2,f:1},{g:'F',name:'桂圓杯子蛋糕',unit:'1個',c:2,m:1,f:1},
+{g:'F',name:'蛋糕（兩指寬×食指高）',unit:'1塊',c:1,m:1,f:1,note:'先刮掉鮮奶油；水果口味為主'},{g:'F',name:'乳酪麵包（掌心大）',unit:'1個',c:3,m:1},
+{g:'F',name:'肉鬆蛋餅',unit:'1份',c:2,m:2},{g:'F',name:'超商里肌肉蛋／青醬雞肉熱壓吐司',unit:'1份',c:2,m:2},{g:'F',name:'蔥油餅',unit:'半張',c:4,m:2},
+{g:'F',name:'章魚燒',unit:'3顆',c:1,m:1},{g:'F',name:'米血',unit:'三指寬',c:1},{g:'F',name:'鹹水雞雞腿',unit:'1隻',m:3},{g:'F',name:'飯',unit:'3湯匙',c:1},
+{g:'F',name:'非油炸洋芋片',unit:'20g',c:1,m:0.5},{g:'F',name:'馬鈴薯',unit:'1顆',c:1},{g:'F',name:'茶葉蛋',unit:'1顆',m:1},{g:'F',name:'飛機餐（以飯為主）',unit:'1份',c:3,m:2},
+{g:'F',name:'大杯鮮奶茶（無糖）',unit:'1杯',m:2,note:'加珍珠再 +2主'},{g:'F',name:'珍珠（加在飲料）',unit:'1份',c:2},{g:'F',name:'清酒',unit:'100cc',c:1,note:'喝酒當餐不吃澱粉'},
+{g:'F',name:'燒仙草',unit:'1碗',f:1,note:'料另計：3湯匙1主'},{g:'F',name:'燒仙草的料',unit:'3湯匙',c:1},{g:'F',name:'鬆餅堡（多扣）',unit:'1個',m:1,note:'鬆餅堡要多扣1肉；不加起士'}
 ];
 let customFixedFoods=JSON.parse(localStorage.getItem('health_fixed_foods')||'[]'),pendingDecode=null;
 function allFixedFoods(){return[...DIETITIAN_FOODS,...customFixedFoods]}
 function servingText(o){const p=[];if(o.c)p.push(`${formatNumber(o.c)}主`);if(o.m)p.push(`${formatNumber(o.m)}肉`);if(o.f)p.push(`${formatNumber(o.f)}果`);if(o.v)p.push(`${formatNumber(o.v)}菜`);return p.join(' ')||'0'}
-function renderFixedFoods(){const sel=document.getElementById('fixed-food');if(!sel)return;const keep=sel.value;const n=DIETITIAN_FOODS.length;sel.innerHTML=`<optgroup label="👩‍⚕️ 營養師建議">${DIETITIAN_FOODS.map((o,i)=>`<option value="${i}">${escapeHTML(o.name)}｜${escapeHTML(o.unit)}＝${servingText(o)}</option>`).join('')}</optgroup>${customFixedFoods.length?`<optgroup label="⭐ 我新增的">${customFixedFoods.map((o,i)=>`<option value="${n+i}">${escapeHTML(o.name)}｜${escapeHTML(o.unit)}＝${servingText(o)}</option>`).join('')}</optgroup>`:''}`;if(keep!==''&&Number(keep)<allFixedFoods().length)sel.value=keep;document.getElementById('fixed-custom-list').innerHTML=customFixedFoods.length?customFixedFoods.map((o,i)=>`<div><span>${escapeHTML(o.name)}｜${escapeHTML(o.unit)}＝${servingText(o)}</span><span class="delete-chip-btn" onclick="deleteFixedFood(${i})">×</span></div>`).join(''):'<div class="small-note" style="border:none">還沒有自己新增的食物</div>';updateFixedUnit()}
+function renderFixedFoods(){const sel=document.getElementById('fixed-food');if(!sel)return;const keep=sel.value;const n=DIETITIAN_FOODS.length;const opt=(o,i)=>`<option value="${i}">${escapeHTML(o.name)}｜${escapeHTML(o.unit)}＝${servingText(o)}</option>`,grpM=DIETITIAN_FOODS.map((o,i)=>[o,i]).filter(([o])=>o.g!=='F'),grpF=DIETITIAN_FOODS.map((o,i)=>[o,i]).filter(([o])=>o.g==='F'),order=activeProfile==='F'?[['👩 女生版營養師建議',grpF],['👨 男生版營養師建議',grpM]]:[['👨 男生版營養師建議',grpM],['👩 女生版營養師建議',grpF]];sel.innerHTML=order.map(([l,arr])=>`<optgroup label="${l}">${arr.map(([o,i])=>opt(o,i)).join('')}</optgroup>`).join('')+`${customFixedFoods.length?`<optgroup label="⭐ 我新增的">${customFixedFoods.map((o,i)=>`<option value="${n+i}">${escapeHTML(o.name)}｜${escapeHTML(o.unit)}＝${servingText(o)}</option>`).join('')}</optgroup>`:''}`;if(keep!==''&&Number(keep)<allFixedFoods().length)sel.value=keep;document.getElementById('fixed-custom-list').innerHTML=customFixedFoods.length?customFixedFoods.map((o,i)=>`<div><span>${escapeHTML(o.name)}｜${escapeHTML(o.unit)}＝${servingText(o)}</span><span class="delete-chip-btn" onclick="deleteFixedFood(${i})">×</span></div>`).join(''):'<div class="small-note" style="border:none">還沒有自己新增的食物</div>';updateFixedUnit()}
 function updateFixedUnit(){const o=allFixedFoods()[Number(document.getElementById('fixed-food').value)||0];if(!o)return;const q=document.getElementById('fixed-qty');if(o.kcal){document.getElementById('fixed-qty-label').innerText='本次熱量';document.getElementById('fixed-unit').innerText='kcal';q.value=o.kcal;q.step=1}else{document.getElementById('fixed-qty-label').innerText='吃了';document.getElementById('fixed-unit').innerText=`份（1份＝${o.unit}）`;q.value=1;q.step=0.5}document.getElementById('fixed-food-desc').innerText=`${o.unit} ＝ ${servingText(o)}${o.kcal?'，依熱量比例換算':''}${o.note?'｜'+o.note:''}`}
 function addFixedFood(){const name=document.getElementById('nf-name').value.trim(),unit=document.getElementById('nf-unit').value.trim()||'1份';if(!name)return alert('請輸入食物名稱');const o={name,unit,c:Number(document.getElementById('nf-c').value)||0,m:Number(document.getElementById('nf-m').value)||0,f:Number(document.getElementById('nf-f').value)||0,v:Number(document.getElementById('nf-v').value)||0};if(!o.c&&!o.m&&!o.f&&!o.v)return alert('請至少輸入一種份數');customFixedFoods.push(o);localStorage.setItem('health_fixed_foods',JSON.stringify(customFixedFoods));['nf-name','nf-unit','nf-c','nf-m','nf-f','nf-v'].forEach(id=>document.getElementById(id).value='');renderFixedFoods();document.getElementById('fixed-food').value=String(DIETITIAN_FOODS.length+customFixedFoods.length-1);updateFixedUnit()}
 function deleteFixedFood(i){if(!confirm(`確定刪除「${customFixedFoods[i].name}」？`))return;customFixedFoods.splice(i,1);localStorage.setItem('health_fixed_foods',JSON.stringify(customFixedFoods));renderFixedFoods()}
@@ -506,14 +542,18 @@ function saveDiet(){
 const meal=document.querySelector('input[name="meal-type"]:checked').value;if(!dailyData.meals)dailyData.meals=emptyMeals();
 const c=Number(document.getElementById('eat-carbs').value)||0,m=Number(document.getElementById('eat-meat').value)||0,f=Number(document.getElementById('eat-fruit').value)||0,v=Number(document.getElementById('eat-veg').value)||0;
 const fried=document.getElementById('eat-fried').checked,method=document.getElementById('cooking-method').value;
-if(fried){const tot=Number(dailyData.friedMeat||0)+m;if(tot>2&&!confirm(`⚠️ 炸物一天最多代替2肉，本日累計將達 ${formatNumber(tot)} 肉。仍要儲存嗎？`))return;if(dailyData.travelMode!=='normal'&&!(Number(dailyData.friedMeat||0)>0)&&countTravelFriedDays()>=2&&!confirm('⚠️ 這趟出國已有 2 天吃炸物（上限 2 天），仍要儲存嗎？'))return}
+if(fried){const tot=Number(dailyData.friedMeat||0)+m,rr=R();if(rr.friedMax===0){if(!confirm('⚠️ 營養師建議「不吃炸物」。仍要儲存嗎？'))return}else{if(tot>rr.friedMax&&!confirm(`⚠️ 炸物一天最多代替${rr.friedMax}肉，本日累計將達 ${formatNumber(tot)} 肉。仍要儲存嗎？`))return;if(dailyData.travelMode!=='normal'&&!(Number(dailyData.friedMeat||0)>0)&&countTravelFriedDays()>=rr.travelFriedDays&&!confirm(`⚠️ 這趟出國已有 ${rr.travelFriedDays} 天吃炸物（上限 ${rr.travelFriedDays} 天），仍要儲存嗎？`))return}}
 if(!c&&!m&&!f&&!v)return alert('請先輸入份數');
-{const q=(dailyData.meals||emptyMeals())[meal]||{c:0},warns=[],tc=r2(Number(q.c||0)+c);
-if(['morning','noon','night'].includes(meal)&&tc>4)warns.push(`🍚 這一餐主食將達 ${formatNumber(tc)} 份（一餐澱粉最多 4 份）`);
-if(meal==='night'&&f>0)warns.push('🍎 晚餐有水果／含糖食物（有糖的食物盡量白天吃）');
+{const rr=R(),ml=dailyData.meals||emptyMeals(),q=ml[meal]||{c:0,m:0,f:0},warns=[],tc=r2(Number(q.c||0)+c),tm=r2(Number(q.m||0)+m),tf=r2(Number(q.f||0)+f),mn={morning:'早餐',noon:'午餐',night:'晚餐'}[meal];
+if(rr.mealMax[meal]!==undefined&&tc>rr.mealMax[meal])warns.push(`🍚 ${mn}主食將達 ${formatNumber(tc)} 份（${mn}最多 ${rr.mealMax[meal]} 主）`);
+if(rr.carbFruitMax&&mn&&r2(tc+tf)>rr.carbFruitMax)warns.push(`🍚🍎 這餐主食＋水果將達 ${formatNumber(r2(tc+tf))} 份（一餐不超過 ${rr.carbFruitMax} 份）`);
+if(rr.meatVegHalf&&mn&&tm>rr.meatVegHalf)warns.push(`🥩 這餐肉類將達 ${formatNumber(tm)} 份（超過 ${rr.meatVegHalf} 肉時，青菜減半）`);
+if(rr.noSnackAfterDinner&&meal==='snack'&&(Number(ml.night.c)+Number(ml.night.m)+Number(ml.night.f)+Number(ml.night.v))>0)warns.push('🌙 晚餐後避免進食、不吃零食');
+if((meal==='night'||(meal==='snack'&&new Date().getHours()>=17))&&f>0)warns.push('🍎 晚上吃水果／含糖食物（有糖的食物盡量白天吃）');
 if(method==='重油（宮保／三杯／蔥爆）')warns.push('🧈 重油料理：每 2 肉要多扣 1 肉平衡油脂，肉類有加進去嗎？');
-if(fried||method==='炸')warns.push('🍗 炸物：營養師建議先避免；掌心大炸排骨扣 3 肉平衡油脂');
-if(warns.length&&!confirm(`⚠️ 這一餐提醒：\n\n${warns.join('\n')}\n\n仍要儲存嗎？`))return}
+if((fried||method==='炸')&&rr.friedMax>0)warns.push('🍗 炸物：營養師建議先避免；掌心大炸排骨扣 3 肉平衡油脂');
+if(!fried&&method==='炸'&&rr.friedMax===0)warns.push('🍗 營養師建議不吃炸物');
+if(warns.length&&!confirm(`⚠️ ${rr.name}・這一餐提醒：\n\n${warns.join('\n')}\n\n仍要儲存嗎？`))return}
 applyDietDelta(meal,c,m,f,v,1);
 if(fried){dailyData.friedUsed=true;dailyData.friedMeat=r2(Number(dailyData.friedMeat||0)+m)}
 const nowIso=new Date().toISOString();dailyData.dietEntries.push({id:newEntryId(),time:nowIso,meal,c,m,f,v,fried,method});
@@ -534,7 +574,7 @@ function saveCustomChip(){const name=document.getElementById('custom-chip-name')
 function deleteCustomChip(i){if(confirm('確定刪除？')){customChips.splice(i,1);localStorage.setItem('health_custom_chips',JSON.stringify(customChips));renderChips()}}
 
 /* Settings */
-function openSettings(){document.getElementById('setting-auto-weight-adjust').checked=localStorage.getItem(`health_auto_weight_adjust_${activeProfile}`)==='true';document.getElementById('setting-weight').value=targets.targetWeight;document.getElementById('setting-initial-weight').value=targets.initialWeight||'';document.getElementById('setting-initial-fat').value=targets.initialFat||'';document.getElementById('setting-water').value=targets.water;document.getElementById('setting-carbs').value=targets.carbs;document.getElementById('setting-meat').value=targets.meat;document.getElementById('setting-fruit').value=targets.fruit;document.getElementById('setting-veg').value=targets.veg;document.getElementById('calc-gender').value=userProfile.gender||'M';document.getElementById('calc-age').value=userProfile.age||'';document.getElementById('calc-height').value=userProfile.height||'';document.getElementById('calc-weight').value=userProfile.weight||'';document.getElementById('calc-result-text').style.display='none';openModal('settingsModal')}
+function openSettings(){document.getElementById('setting-auto-weight-adjust').checked=localStorage.getItem(`health_auto_weight_adjust_${activeProfile}`)==='true';document.getElementById('setting-weight').value=targets.targetWeight;document.getElementById('setting-initial-weight').value=targets.initialWeight||'';document.getElementById('setting-initial-fat').value=targets.initialFat||'';document.getElementById('setting-water').value=targets.water;document.getElementById('setting-carbs').value=targets.carbs;document.getElementById('setting-meat').value=targets.meat;document.getElementById('setting-fruit').value=targets.fruit;document.getElementById('setting-veg').value=targets.veg;document.getElementById('calc-gender').value=userProfile.gender||'M';document.getElementById('calc-age').value=userProfile.age||'';document.getElementById('calc-height').value=userProfile.height||'';document.getElementById('calc-weight').value=userProfile.weight||'';document.getElementById('calc-result-text').style.display='none';{const ts=getTravelSet();['indoor','halfOutdoor','walking'].forEach(m=>['carbs','meat','fruit'].forEach(k=>document.getElementById(`tr-${m}-${k}`).value=ts[m][k]));document.getElementById('travel-set-profile').innerText=R().name;const rd=R().reduce;document.getElementById('reduce-rule-note').innerText=`⬇️ 回彈減量標準（${R().name}）：近 14 天平均體重比前 14 天高出超過 1 kg 時，會詢問是否改吃 ${rd.carbs}主 ${rd.meat}肉 ${rd.fruit}果（營養師建議）。`}openModal('settingsModal')}
 function autoCalculateTargets(){const gender=document.getElementById('calc-gender').value,age=parseInt(document.getElementById('calc-age').value),height=parseInt(document.getElementById('calc-height').value),weight=parseFloat(document.getElementById('calc-weight').value);if(!age||!height||!weight)return alert('請填寫完整資料');userProfile={gender,age,height,weight};localStorage.setItem(`health_user_profile_${activeProfile}`,JSON.stringify(userProfile));const bmi=(weight/Math.pow(height/100,2)).toFixed(1);const bmr=gender==='M'?10*weight+6.25*height-5*age+5:10*weight+6.25*height-5*age-161;document.getElementById('setting-water').value=Math.round(weight*34);document.getElementById('setting-carbs').value=Math.round(bmr*.5/70);let meat=Math.max(6,Math.round(weight/10));document.getElementById('setting-meat').value=meat;document.getElementById('setting-fruit').value=gender==='M'?3:2;document.getElementById('setting-veg').value=gender==='M'?2:1.5;document.getElementById('calc-result-text').innerHTML=`BMI ${bmi}｜基礎代謝 ${Math.round(bmr)} kcal<br>出國模式仍採營養師固定級距。`;document.getElementById('calc-result-text').style.display='block'}
 function saveSettings(){
   const readNumber=(id,label)=>{const el=document.getElementById(id),raw=String(el.value).trim();if(raw==='')return 0;const n=Number(raw);if(!Number.isFinite(n)||n<0){el.focus();throw new Error(`${label}請輸入 0 或正數`)}return n};
@@ -555,6 +595,7 @@ function saveSettings(){
     const wasAuto=localStorage.getItem(`health_auto_weight_adjust_${activeProfile}`)==='true',nowAuto=document.getElementById('setting-auto-weight-adjust').checked;
     if(nowAuto&&!wasAuto){const nd=migrateNode(getWeightNode());if(nd){const av=getWeightAverage7ForDate(realTodayStr);nd.date=realTodayStr;nd.weight=av;nd.lowest=av;nd.notice='重新開啟自動調整：保留原有加成，從今天重新觀察14天。';localStorage.setItem(getWeightNodeKey(),JSON.stringify(nd))}}
     localStorage.setItem(`health_auto_weight_adjust_${activeProfile}`,document.getElementById('setting-auto-weight-adjust').checked?'true':'false');
+    {const ts={};['indoor','halfOutdoor','walking'].forEach(m=>{ts[m]={};['carbs','meat','fruit'].forEach(k=>ts[m][k]=readNumber(`tr-${m}-${k}`,'出國模式份量'))});localStorage.setItem(`health_travel_targets_${activeProfile}`,JSON.stringify(ts))}
     const saved=JSON.stringify(targets);
     localStorage.setItem(`health_targets_${activeProfile}`,saved);
     localStorage.setItem('health_targets',saved);
@@ -589,7 +630,7 @@ function openSportHistory(){showHistory('🏃 運動歷史',getAllHistory().filt
 function switchTab(id,el){document.querySelectorAll('.tab-content,.tab-btn').forEach(n=>n.classList.remove('active'));document.getElementById(id).classList.add('active');el.classList.add('active')}
 
 /* Backup */
-function exportData(){const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('health_'))d[k]=localStorage.getItem(k)}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.download=`健康紀錄備份_v1.6.5_${formatDate(new Date())}.json`;a.click();localStorage.setItem('hb_last_export',String(Date.now()));renderBackupReminder()}
+function exportData(){const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('health_'))d[k]=localStorage.getItem(k)}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.download=`健康紀錄備份_v1.6.6_${formatDate(new Date())}.json`;a.click();localStorage.setItem('hb_last_export',String(Date.now()));renderBackupReminder()}
 function importData(e){const r=new FileReader();r.onload=function(ev){try{const d=JSON.parse(ev.target.result);let c=0;for(const k in d)if(k.startsWith('health_')){localStorage.setItem(k,d[k]);c++}alert(`✅ 成功還原 ${c} 筆資料！`);location.reload()}catch(err){alert('❌ 檔案格式錯誤！')}};if(e.target.files[0])r.readAsText(e.target.files[0]);e.target.value=''}
 
 // v1.5.4: iOS Safari / 主畫面 PWA 返回前景與跨午夜同步
@@ -615,7 +656,7 @@ document.getElementById('date-selector').value=currentDateStr;changeDate(current
 </script>
 
 <script>
-/* v1.6.5：安裝到桌面 + 新版本自動提醒（需放在 https 網站，例如 GitHub Pages） */
+/* v1.6.6：安裝到桌面 + 新版本自動提醒（需放在 https 網站，例如 GitHub Pages） */
 let deferredInstall=null,waitingWorker=null;
 function isStandalone(){return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}
 function renderInstallUI(){const btn=document.getElementById('install-btn'),tip=document.getElementById('install-tip');if(!btn||!tip)return;btn.style.display='none';tip.style.display='none';if(isStandalone())return;const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);if(deferredInstall){btn.style.display='block';return}tip.style.display='block';if(!/^https?:$/.test(location.protocol))tip.innerText='📲 目前是直接開啟檔案，無法安裝。請把整個資料夾放到 GitHub Pages 等網站，用網址開啟後就能安裝到桌面。';else if(/SamsungBrowser/i.test(navigator.userAgent))tip.innerText='📲 三星瀏覽器：點網址列右邊的「⬇️」安裝圖示；沒有的話點右下「≡」→「新增頁面至」→「主畫面」。也可以改用 Chrome 開啟。';else if(ios)tip.innerText='📲 iPhone：用 Safari 開啟 → 點下方「分享」→「加入主畫面」即可安裝。';else tip.innerText='📲 若沒看到安裝按鈕：點瀏覽器右上「⋮」→「安裝應用程式」或「加到主畫面」。'}

@@ -1,6 +1,6 @@
 // 每日健康紀錄 Service Worker
 // ⚠️ 每次發布新版，只要改這行的版本號，App 就會跳出「有新版本」提醒
-const VERSION = 'v1.6.5';
+const VERSION = 'v1.6.6';
 const CACHE = 'health-app-' + VERSION;
 const CORE = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 
