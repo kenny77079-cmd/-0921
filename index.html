@@ -13,7 +13,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <link rel="icon" type="image/png" href="./icon-192.png">
-<title>每日健康紀錄 v1.6.2</title>
+<title>每日健康紀錄 v1.6.3</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
 :root{--primary-yellow:#f5a623;--primary-green:#00a65f;--bg-color:#f5f6f8;--card-bg:#fff;--text-dark:#333;--text-light:#888;--border-color:#eee;--diet-bg:#fffcf5;--advice-bg:#f1f8e9;--advice-bd:#c8e6c9}
@@ -70,7 +70,7 @@ body{background:var(--bg-color);color:var(--text-dark);display:flex;justify-cont
 <!-- 總覽：體重體脂 + 剩餘份量 -->
 <div class="card">
 <div class="hero-top">
-<span class="hero-title">📋 每日健康 <span class="travel-badge">v1.6.2</span></span>
+<span class="hero-title">📋 每日健康 <span class="travel-badge">v1.6.3</span></span>
 <select id="active-profile-select" onchange="switchProfile(this.value)"><option value="M">👨 男生版</option><option value="F">👩 女生版</option></select>
 <input type="date" id="date-selector" onchange="changeDate(this.value)"><span id="display-date-day"></span>
 </div>
@@ -174,11 +174,11 @@ body{background:var(--bg-color);color:var(--text-dark);display:flex;justify-cont
 <div class="auto-calc-box">
 <div style="font-size:14px;font-weight:bold;margin-bottom:10px">🧠 BOM 進階解碼器</div>
 <select id="decoder-type" class="input-control" onchange="toggleDecoderInputs()" style="padding:8px;margin-bottom:8px">
-<option value="snack_sugar">🍩 一般含糖零食</option><option value="snack_protein">🥩 高蛋白零食</option><option value="dried_fruit">🍎 純果乾無油</option><option value="rosong">🥐 羅宋麵包｜456 kcal基準公式</option><option value="pie">🥧 派類｜2指寬×食指高基準公式</option><option value="pastry_general">🥮 一般糕餅</option><option value="pastry_yolk">🌕 蛋黃酥／月餅特規</option>
+<option value="general">🍱 日常飲食（通用公式）</option><option value="snack_sugar">🍩 一般含糖零食</option><option value="snack_protein">🥩 高蛋白零食</option><option value="dried_fruit">🍎 純果乾無油</option><option value="rosong">🥐 羅宋麵包｜456 kcal基準公式</option><option value="pie">🥧 派類｜2指寬×食指高基準公式</option><option value="pastry_general">🥮 一般糕餅</option><option value="pastry_yolk">🌕 蛋黃酥／月餅特規</option>
 </select>
 <div id="standard-bom-inputs"><div style="font-size:12px;color:var(--text-light);margin-bottom:5px">請輸入營養標示：</div>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:5px"><input type="number" id="dec-carbs" class="input-control" placeholder="總碳水 (g)"><input type="number" id="dec-sugar" class="input-control" placeholder="糖 (g)"><input type="number" id="dec-protein" class="input-control" placeholder="蛋白質 (g)"><input type="number" id="dec-fat" class="input-control" placeholder="脂肪 (g)"></div></div>
-<div id="rosong-input" style="display:none"><div class="input-group"><label>羅宋麵包本次熱量 (kcal)</label><input type="number" id="dec-rosong-kcal" class="input-control" placeholder="例如：456"></div></div>
+<div id="general-input" style="display:none;margin-bottom:6px"><div style="display:flex;align-items:center;gap:8px"><label style="font-size:12px;color:var(--text-light);white-space:nowrap">吃了幾份（以標示「每一份」計）</label><input type="number" id="dec-portion" class="input-control" value="1" min="0" step="0.5" style="padding:6px"></div><div class="small-note" style="margin-top:4px">主食＝(碳水−糖)÷15｜水果＝糖÷15｜肉＝取「(蛋白質−主食×2)÷7」與「脂肪÷7」較大者</div></div><div id="rosong-input" style="display:none"><div class="input-group"><label>羅宋麵包本次熱量 (kcal)</label><input type="number" id="dec-rosong-kcal" class="input-control" placeholder="例如：456"></div></div>
 <div id="pie-input" style="display:none"><div class="input-group"><label>派類吃了幾個「2指寬 × 食指高」份量？</label><input type="number" id="dec-pie-serving" class="input-control" value="1" min="0" step="0.5"></div></div>
 <div style="font-size:11px;color:#f44336;margin-bottom:10px;font-weight:bold">⚠️ BOM 只是計算工具；營養師直接指定的食物以固定規則優先。</div>
 <button style="width:100%;padding:10px;border-radius:8px;border:none;background:var(--primary-yellow);color:white;font-weight:bold;cursor:pointer" onclick="runDecoder()">⚙️ 執行解碼、顯示 Log 並帶入</button>
@@ -415,12 +415,12 @@ function resetPoop(){document.getElementById('input-poop-count').value=0}
 function savePoop(){dailyData.poop={count:parseInt(document.getElementById('input-poop-count').value)||0,status:document.querySelector('input[name="poop-status"]:checked').value,note:document.getElementById('input-poop-note').value};saveData();closeModal('poopModal')}
 
 /* Diet BOM */
-function toggleDecoderInputs(){const t=document.getElementById('decoder-type').value;document.getElementById('standard-bom-inputs').style.display=(t==='rosong'||t==='pie')?'none':'block';document.getElementById('rosong-input').style.display=t==='rosong'?'block':'none';document.getElementById('pie-input').style.display=t==='pie'?'block':'none';document.getElementById('dec-sugar').style.display=(t==='snack_sugar'||t==='snack_protein'||t==='pastry_general'||t==='pastry_yolk'||t==='dried_fruit')?'block':'none';document.getElementById('dec-protein').style.display=(t==='snack_protein'||t==='pastry_general'||t==='pastry_yolk')?'block':'none';document.getElementById('dec-fat').style.display=(t!=='dried_fruit')?'block':'none'}
+function toggleDecoderInputs(){const t=document.getElementById('decoder-type').value;document.getElementById('standard-bom-inputs').style.display=(t==='rosong'||t==='pie')?'none':'block';document.getElementById('rosong-input').style.display=t==='rosong'?'block':'none';document.getElementById('pie-input').style.display=t==='pie'?'block':'none';document.getElementById('general-input').style.display=t==='general'?'block':'none';document.getElementById('dec-sugar').style.display=(t==='general'||t==='snack_sugar'||t==='snack_protein'||t==='pastry_general'||t==='pastry_yolk'||t==='dried_fruit')?'block':'none';document.getElementById('dec-protein').style.display=(t==='general'||t==='snack_protein'||t==='pastry_general'||t==='pastry_yolk')?'block':'none';document.getElementById('dec-fat').style.display=(t!=='dried_fruit')?'block':'none'}
 function runDecoder(){
 const type=document.getElementById('decoder-type').value;const rh=n=>Math.round(n*2)/2;let c=0,m=0,f=0,log='';
 if(type==='rosong'){const kcal=Number(document.getElementById('dec-rosong-kcal').value)||0;if(kcal<=0)return alert('請輸入羅宋麵包熱量');const ratio=kcal/456;c=rh(4*ratio);m=rh(2*ratio);f=rh(.5*ratio);log=`[羅宋麵包 BOM]\n456 kcal = 4主 + 2肉 + 0.5果\n本次 ${kcal} kcal → ${c}主 + ${m}肉 + ${f}果`;document.getElementById('dec-rosong-kcal').value=''}
 else if(type==='pie'){const serving=Number(document.getElementById('dec-pie-serving').value)||0;if(serving<=0)return alert('請輸入派類份量');c=rh(.5*serving);m=rh(1*serving);f=rh(1*serving);log=`[派類 BOM]\n2指寬 × 食指高 = 0.5主 + 1肉 + 1果\n本次 ${serving}份 → ${c}主 + ${m}肉 + ${f}果`;document.getElementById('dec-pie-serving').value=1}
-else{const carbs=Number(document.getElementById('dec-carbs').value)||0,protein=Number(document.getElementById('dec-protein').value)||0,fat=Number(document.getElementById('dec-fat').value)||0,sugar=Number(document.getElementById('dec-sugar').value)||0;if(sugar>carbs&&type!=='dried_fruit')return alert('糖不應大於總碳水，請確認營養標示');const starch=Math.max(0,carbs-sugar);/* v1.5.4：總碳水已包含糖，糖改算水果後要從主食扣掉，避免重複計算 */if(type==='dried_fruit'){f=rh(carbs/15);log=`[純果乾]\n🍎 水果：碳水 ${carbs}g ÷ 15 → ${f}果`}else if(type==='snack_sugar'){c=rh(starch/15);m=rh(fat/7);f=rh(sugar/15);log=`[含糖零食]\n🍚 主食（碳水−糖）${c}主\n🥩 肉類 ${m}肉\n🍎 水果 ${f}果（糖15g=1果）`}else if(type==='snack_protein'){c=rh(starch/15);m=rh((protein+fat)/7);f=rh(sugar/15);log=`[高蛋白零食]\n🍚 主食（碳水−糖）${c}主\n🥩 肉類 ${m}肉\n🍎 水果 ${f}果（糖15g=1果）`}else if(type==='pastry_general'){c=rh(starch/15);m=rh(fat/7);f=rh(sugar/15);log=`[一般糕餅]\n🍚 主食（碳水−糖）${c}主\n🥩 肉類 ${m}肉\n🍎 水果 ${f}果（糖15g=1果）`}else{c=rh(starch/15);m=rh(fat/10);f=rh(sugar/15);log=`[蛋黃酥／月餅]\n🍚 主食（碳水−糖）${c}主\n🥩 肉類 ${m}肉\n🍎 水果 ${f}果（糖15g=1果）`}}
+else{const carbs=Number(document.getElementById('dec-carbs').value)||0,protein=Number(document.getElementById('dec-protein').value)||0,fat=Number(document.getElementById('dec-fat').value)||0,sugar=Number(document.getElementById('dec-sugar').value)||0;if(sugar>carbs&&type!=='dried_fruit')return alert('糖不應大於總碳水，請確認營養標示');const starch=Math.max(0,carbs-sugar);/* v1.5.4：總碳水已包含糖，糖改算水果後要從主食扣掉，避免重複計算 */if(type==='general'){const pt=Number(document.getElementById('dec-portion').value)||1,C=carbs*pt,S=sugar*pt,P=protein*pt,F=fat*pt,st=Math.max(0,C-S),cRaw=st/15,mP=Math.max(0,(P-cRaw*2)/7),mF=F/7;c=rh(cRaw);f=rh(S/15);m=rh(Math.max(mP,mF));const kcal=Math.round(C*4+P*4+F*9),est=Math.round(c*70+m*75+f*60);log=`[日常飲食｜${pt} 份]\n🍚 主食（碳水${r2(C)}−糖${r2(S)}）÷15 → ${c}主\n🍎 水果（糖${r2(S)}）÷15 → ${f}果\n🥩 肉類：蛋白質算 ${r2(mP).toFixed(2)}／脂肪算 ${r2(mF).toFixed(2)} → 取較大 ${m}肉\n🔥 驗算：標示約 ${kcal} kcal｜份數換算約 ${est} kcal`;document.getElementById('dec-portion').value=1}else if(type==='dried_fruit'){f=rh(carbs/15);log=`[純果乾]\n🍎 水果：碳水 ${carbs}g ÷ 15 → ${f}果`}else if(type==='snack_sugar'){c=rh(starch/15);m=rh(fat/7);f=rh(sugar/15);log=`[含糖零食]\n🍚 主食（碳水−糖）${c}主\n🥩 肉類 ${m}肉\n🍎 水果 ${f}果（糖15g=1果）`}else if(type==='snack_protein'){c=rh(starch/15);m=rh((protein+fat)/7);f=rh(sugar/15);log=`[高蛋白零食]\n🍚 主食（碳水−糖）${c}主\n🥩 肉類 ${m}肉\n🍎 水果 ${f}果（糖15g=1果）`}else if(type==='pastry_general'){c=rh(starch/15);m=rh(fat/7);f=rh(sugar/15);log=`[一般糕餅]\n🍚 主食（碳水−糖）${c}主\n🥩 肉類 ${m}肉\n🍎 水果 ${f}果（糖15g=1果）`}else{c=rh(starch/15);m=rh(fat/10);f=rh(sugar/15);log=`[蛋黃酥／月餅]\n🍚 主食（碳水−糖）${c}主\n🥩 肉類 ${m}肉\n🍎 水果 ${f}果（糖15g=1果）`}}
 if(c)document.getElementById('eat-carbs').value=(Number(document.getElementById('eat-carbs').value)||0)+c;if(m)document.getElementById('eat-meat').value=(Number(document.getElementById('eat-meat').value)||0)+m;if(f)document.getElementById('eat-fruit').value=(Number(document.getElementById('eat-fruit').value)||0)+f;alert(`BOM 運算完成！\n--------------------\n${log}`);['dec-carbs','dec-protein','dec-fat','dec-sugar'].forEach(id=>document.getElementById(id).value='')}
 function openDietModal(){
 const now=new Date();let meal='morning',hint='';
@@ -515,7 +515,7 @@ function openSportHistory(){showHistory('🏃 運動歷史',getAllHistory().filt
 function switchTab(id,el){document.querySelectorAll('.tab-content,.tab-btn').forEach(n=>n.classList.remove('active'));document.getElementById(id).classList.add('active');el.classList.add('active')}
 
 /* Backup */
-function exportData(){const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('health_'))d[k]=localStorage.getItem(k)}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.download=`健康紀錄備份_v1.6.2_${formatDate(new Date())}.json`;a.click();localStorage.setItem('hb_last_export',String(Date.now()));renderBackupReminder()}
+function exportData(){const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('health_'))d[k]=localStorage.getItem(k)}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.download=`健康紀錄備份_v1.6.3_${formatDate(new Date())}.json`;a.click();localStorage.setItem('hb_last_export',String(Date.now()));renderBackupReminder()}
 function importData(e){const r=new FileReader();r.onload=function(ev){try{const d=JSON.parse(ev.target.result);let c=0;for(const k in d)if(k.startsWith('health_')){localStorage.setItem(k,d[k]);c++}alert(`✅ 成功還原 ${c} 筆資料！`);location.reload()}catch(err){alert('❌ 檔案格式錯誤！')}};if(e.target.files[0])r.readAsText(e.target.files[0]);e.target.value=''}
 
 // v1.5.4: iOS Safari / 主畫面 PWA 返回前景與跨午夜同步
@@ -541,7 +541,7 @@ document.getElementById('date-selector').value=currentDateStr;changeDate(current
 </script>
 
 <script>
-/* v1.6.2：安裝到桌面 + 新版本自動提醒（需放在 https 網站，例如 GitHub Pages） */
+/* v1.6.3：安裝到桌面 + 新版本自動提醒（需放在 https 網站，例如 GitHub Pages） */
 let deferredInstall=null,waitingWorker=null;
 function isStandalone(){return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}
 function renderInstallUI(){const btn=document.getElementById('install-btn'),tip=document.getElementById('install-tip');if(!btn||!tip)return;btn.style.display='none';tip.style.display='none';if(isStandalone())return;const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);if(deferredInstall){btn.style.display='block';return}tip.style.display='block';if(!/^https?:$/.test(location.protocol))tip.innerText='📲 目前是直接開啟檔案，無法安裝。請把整個資料夾放到 GitHub Pages 等網站，用網址開啟後就能安裝到桌面。';else if(/SamsungBrowser/i.test(navigator.userAgent))tip.innerText='📲 三星瀏覽器：點網址列右邊的「⬇️」安裝圖示；沒有的話點右下「≡」→「新增頁面至」→「主畫面」。也可以改用 Chrome 開啟。';else if(ios)tip.innerText='📲 iPhone：用 Safari 開啟 → 點下方「分享」→「加入主畫面」即可安裝。';else tip.innerText='📲 若沒看到安裝按鈕：點瀏覽器右上「⋮」→「安裝應用程式」或「加到主畫面」。'}
