@@ -13,7 +13,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./icon-180.png">
 <link rel="icon" type="image/png" href="./icon-192.png">
-<title>每日健康紀錄 v1.6.4</title>
+<title>每日健康紀錄 v1.6.5</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
 :root{--primary-yellow:#f5a623;--primary-green:#00a65f;--bg-color:#f5f6f8;--card-bg:#fff;--text-dark:#333;--text-light:#888;--border-color:#eee;--diet-bg:#fffcf5;--advice-bg:#f1f8e9;--advice-bd:#c8e6c9}
@@ -60,6 +60,9 @@ body{background:var(--bg-color);color:var(--text-dark);display:flex;justify-cont
 .week-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.wk{background:var(--bg-color);border-radius:10px;padding:6px 10px}.wk-val{font-size:16px;font-weight:bold}
 .update-banner{display:none;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:calc(100% - 24px);max-width:456px;z-index:200;background:#263238;color:#fff;border-radius:14px;padding:10px 12px;align-items:center;gap:8px;box-shadow:0 4px 16px rgba(0,0,0,.3);font-size:14px;animation:slideUp .3s ease-out}.update-banner span{flex:1}.update-banner button{border:none;border-radius:16px;padding:6px 12px;font-weight:bold;font-size:13px;cursor:pointer}
 .install-tip{font-size:12px;color:var(--text-light);line-height:1.6;margin-top:8px;background:var(--bg-color);border-radius:8px;padding:6px 10px}
+.dec-row{display:flex;align-items:center;gap:6px;margin-bottom:6px}.dec-row select{flex:1.4;padding:7px}.dec-row input{flex:1;padding:7px}.dec-row span,.dec-row label{font-size:12px;color:var(--text-light);white-space:nowrap}
+.dec-result{background:var(--card-bg);border:1px solid var(--primary-green);border-radius:10px;padding:10px;margin-top:8px}.dec-result .res-big{font-size:18px;font-weight:bold;color:var(--primary-green);text-align:center;margin-bottom:6px}.dec-result .res-log{font-size:12px;line-height:1.7;white-space:pre-wrap;color:var(--text-dark)}.dec-result .btn-row button{flex:1;padding:8px 4px;font-size:13px;border-radius:8px;cursor:pointer}
+.fixed-list{margin-top:6px}.fixed-list div{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:4px 0;border-bottom:1px dashed var(--border-color)}
 .risk-card{border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:13px;line-height:1.6}.travel-badge{display:inline-block;padding:2px 7px;border-radius:12px;background:#e8f5e9;color:var(--primary-green);font-size:11px;font-weight:bold;vertical-align:middle}
 </style>
 </head>
@@ -70,7 +73,7 @@ body{background:var(--bg-color);color:var(--text-dark);display:flex;justify-cont
 <!-- 總覽：體重體脂 + 剩餘份量 -->
 <div class="card">
 <div class="hero-top">
-<span class="hero-title">📋 每日健康 <span class="travel-badge">v1.6.4</span></span>
+<span class="hero-title">📋 每日健康 <span class="travel-badge">v1.6.5</span></span>
 <select id="active-profile-select" onchange="switchProfile(this.value)"><option value="M">👨 男生版</option><option value="F">👩 女生版</option></select>
 <input type="date" id="date-selector" onchange="changeDate(this.value)"><span id="display-date-day"></span>
 </div>
@@ -162,7 +165,7 @@ body{background:var(--bg-color);color:var(--text-dark);display:flex;justify-cont
 
 <div class="modal-overlay" id="weightModal"><div class="modal-content"><button class="close-btn" onclick="closeModal('weightModal')">×</button><div class="modal-title">編輯體重體脂</div><div class="input-group"><label>體重 (kg)</label><input type="number" id="input-weight" class="input-control" step="0.1"></div><div class="input-group"><label>體脂 (%)</label><input type="number" id="input-fat" class="input-control" step="0.1"></div><div class="modal-actions"><button class="btn-outline" onclick="closeModal('weightModal')">取消</button><button class="btn-green btn-fill" onclick="saveWeight()">儲存</button></div></div></div>
 
-<div class="modal-overlay" id="waterModal"><div class="modal-content"><button class="close-btn" onclick="closeModal('waterModal')">×</button><div class="modal-title">水分攝取</div><div style="text-align:center;margin-bottom:15px"><p>當日水分 <span id="modal-water-total" style="color:var(--primary-green);font-weight:bold;font-size:18px">0</span> ml</p></div><div class="chip-group" style="justify-content:center;margin-bottom:15px"><div class="chip" onclick="quickAddWater(300)" style="font-size:16px;padding:10px 20px">+ 💧 300 ml</div><div class="chip" onclick="quickAddWater(1000)" style="font-size:16px;padding:10px 20px">+ 💧 1000 ml</div></div><div class="water-list" id="water-inputs-container"></div><div class="modal-actions"><button class="btn-outline" onclick="closeModal('waterModal')">取消</button><button class="btn-green btn-fill" onclick="saveWater()">儲存</button></div></div></div>
+<div class="modal-overlay" id="waterModal"><div class="modal-content"><button class="close-btn" onclick="closeModal('waterModal')">×</button><div class="modal-title">水分攝取</div><div style="text-align:center;margin-bottom:15px"><p>當日水分 <span id="modal-water-total" style="color:var(--primary-green);font-weight:bold;font-size:18px">0</span> ml</p></div><div class="chip-group" id="water-preset-group" style="justify-content:center;margin-bottom:6px"></div><details style="margin-bottom:12px"><summary style="cursor:pointer;text-align:center;font-size:13px;color:var(--primary-green)">➕ 新增自訂水量按鈕</summary><div style="display:flex;gap:6px;margin-top:6px"><input id="new-water-name" class="input-control" placeholder="名稱（可空白）如 保溫瓶" style="flex:2;padding:7px"><input id="new-water-ml" type="number" class="input-control" placeholder="ml" style="flex:1;padding:7px"><button class="btn-mini green" onclick="addWaterPreset()">新增</button></div></details><div class="water-list" id="water-inputs-container"></div><div class="modal-actions"><button class="btn-outline" onclick="closeModal('waterModal')">取消</button><button class="btn-green btn-fill" onclick="saveWater()">儲存</button></div></div></div>
 
 <div class="modal-overlay" id="sportModal"><div class="modal-content"><button class="close-btn" onclick="closeSportModal()">×</button><div class="modal-title">新增運動</div><div class="input-group"><label>選擇運動</label><div id="sport-options-container"><div class="sport-option" onclick="selectSport('慢跑(8km/hr)')"><span>🏃‍♂️ 慢跑</span><span>選擇 ></span></div><div class="sport-option" onclick="selectSport('騎腳踏車')"><span>🚴‍♂️ 腳踏車</span><span>選擇 ></span></div><div class="sport-option" onclick="selectSport('游泳')"><span>🏊‍♂️ 游泳</span><span>選擇 ></span></div><div class="sport-option" onclick="selectSport('重訓/健身')"><span>🏋️‍♂️ 重訓</span><span>選擇 ></span></div></div></div><div class="input-group" id="sport-time-box" style="display:none"><label id="selected-sport-title" style="color:var(--primary-green);font-weight:bold"></label><label style="margin-top:10px">時數(小時)</label><input type="number" id="input-sport-hours" class="input-control" step="0.5" value="1"><div style="margin-top:10px"><label class="radio-label"><input type="checkbox" id="input-sweat" style="width:20px;height:20px">流很多汗（僅記錄，不自動提高水量）</label></div><div style="margin-top:10px"><label class="radio-label"><input type="checkbox" id="input-strength-serving" style="width:20px;height:20px">套用重訓飲食加成（每小時 +1主 +2肉）</label></div></div><div class="modal-actions"><button class="btn-outline" onclick="closeSportModal()">取消</button><button class="btn-green btn-fill" id="save-sport-btn" style="display:none" onclick="saveSport()">確認新增</button></div></div></div>
 
@@ -174,14 +177,36 @@ body{background:var(--bg-color);color:var(--text-dark);display:flex;justify-cont
 <div class="auto-calc-box">
 <div style="font-size:14px;font-weight:bold;margin-bottom:10px">🧠 BOM 進階解碼器</div>
 <select id="decoder-type" class="input-control" onchange="toggleDecoderInputs()" style="padding:8px;margin-bottom:8px">
-<option value="general">🍱 日常飲食（通用公式）</option><option value="snack_sugar">🍩 一般含糖零食</option><option value="snack_protein">🥩 高蛋白零食</option><option value="dried_fruit">🍎 純果乾無油</option><option value="rosong">🥐 羅宋麵包｜456 kcal基準公式</option><option value="pie">🥧 派類｜2指寬×食指高基準公式</option><option value="pastry_general">🥮 一般糕餅</option><option value="pastry_yolk">🌕 蛋黃酥／月餅特規</option>
+<optgroup label="📋 看營養標示">
+<option value="general">🍱 日常飲食（通用公式）</option>
+<option value="snack_sugar">🍩 含糖零食</option>
+<option value="snack_protein">🥩 高蛋白零食</option>
+<option value="pastry_general">🥮 一般糕餅</option>
+<option value="pastry_yolk">🌕 蛋黃酥／月餅</option>
+<option value="dried_fruit">🍎 純果乾無油</option>
+</optgroup>
+<optgroup label="📏 營養師指定份量">
+<option value="fixed">📏 選食物＋輸入數量</option>
+</optgroup>
 </select>
-<div id="standard-bom-inputs"><div style="font-size:12px;color:var(--text-light);margin-bottom:5px">請輸入營養標示：</div>
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:5px"><input type="number" id="dec-carbs" class="input-control" placeholder="總碳水 (g)"><input type="number" id="dec-sugar" class="input-control" placeholder="糖 (g)"><input type="number" id="dec-protein" class="input-control" placeholder="蛋白質 (g)"><input type="number" id="dec-fat" class="input-control" placeholder="脂肪 (g)"></div></div>
-<div id="general-input" style="display:none;margin-bottom:6px"><div style="display:flex;align-items:center;gap:8px"><label style="font-size:12px;color:var(--text-light);white-space:nowrap">吃了幾份（以標示「每一份」計）</label><input type="number" id="dec-portion" class="input-control" value="1" min="0" step="0.5" style="padding:6px"></div><div class="small-note" style="margin-top:4px">主食＝碳水÷15（糖已含在碳水內，不另算水果）｜肉＝取「蛋白質÷7」與「脂肪÷7」較大者<br>取整：≥1 時小數≥0.7 進位、否則捨去；不到 1 時以 0.5 為單位（0.3～0.69 算 0.5）</div></div><div id="rosong-input" style="display:none"><div class="input-group"><label>羅宋麵包本次熱量 (kcal)</label><input type="number" id="dec-rosong-kcal" class="input-control" placeholder="例如：456"></div></div>
-<div id="pie-input" style="display:none"><div class="input-group"><label>派類吃了幾個「2指寬 × 食指高」份量？</label><input type="number" id="dec-pie-serving" class="input-control" value="1" min="0" step="0.5"></div></div>
-<div style="font-size:11px;color:#f44336;margin-bottom:10px;font-weight:bold">⚠️ BOM 只是計算工具；營養師直接指定的食物以固定規則優先。</div>
-<button style="width:100%;padding:10px;border-radius:8px;border:none;background:var(--primary-yellow);color:white;font-weight:bold;cursor:pointer" onclick="runDecoder()">⚙️ 執行解碼、顯示 Log 並帶入</button>
+<div id="standard-bom-inputs">
+<div class="dec-row"><select id="dec-basis" class="input-control" onchange="updateBasisLabel()"><option value="serving">標示：每一份</option><option value="100">標示：每 100 g/ml</option></select><label>吃了</label><input type="number" id="dec-portion" class="input-control" value="1" min="0" step="0.5"><span id="dec-portion-unit">份</span></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:5px"><input type="number" id="dec-carbs" class="input-control" placeholder="總碳水 (g)"><input type="number" id="dec-sugar" class="input-control" placeholder="糖 (g)"><input type="number" id="dec-protein" class="input-control" placeholder="蛋白質 (g)"><input type="number" id="dec-fat" class="input-control" placeholder="脂肪 (g)"></div>
+<div id="dec-rule-note" class="small-note" style="margin-bottom:6px"></div>
+</div>
+<div id="fixed-input" style="display:none">
+<select id="fixed-food" class="input-control" onchange="updateFixedUnit()" style="padding:8px;margin-bottom:6px"></select>
+<div class="dec-row"><label id="fixed-qty-label">吃了</label><input type="number" id="fixed-qty" class="input-control" value="1" min="0" step="0.5"><span id="fixed-unit">份</span></div>
+<div id="fixed-food-desc" class="small-note" style="margin-bottom:6px"></div>
+<details style="margin-bottom:8px"><summary style="cursor:pointer;font-size:13px;color:var(--primary-green)">➕ 新增／管理我的指定份量</summary>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px"><input id="nf-name" class="input-control" placeholder="食物名稱"><input id="nf-unit" class="input-control" placeholder="1份是多少，如 3個"></div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px"><input id="nf-c" type="number" step="0.5" class="input-control" placeholder="主"><input id="nf-m" type="number" step="0.5" class="input-control" placeholder="肉"><input id="nf-f" type="number" step="0.5" class="input-control" placeholder="果"><input id="nf-v" type="number" step="0.5" class="input-control" placeholder="菜"></div>
+<button class="btn-mini green" style="width:100%;margin-top:6px;padding:8px" onclick="addFixedFood()">新增到清單</button>
+<div id="fixed-custom-list" class="fixed-list"></div></details>
+</div>
+<div style="font-size:11px;color:#f44336;margin-bottom:8px;font-weight:bold">⚠️ 營養師直接指定的食物，請優先用「📏 營養師指定份量」。</div>
+<button style="width:100%;padding:10px;border-radius:8px;border:none;background:var(--primary-yellow);color:white;font-weight:bold;cursor:pointer" onclick="runDecoder()">⚙️ 開始解碼</button>
+<div id="decoder-result" class="dec-result" style="display:none"></div>
 </div>
 
 <p style="font-size:12px;color:var(--text-light);margin-bottom:10px">快捷食物：</p><div class="chip-group" id="dynamic-chip-group"></div><button class="add-custom-chip-btn" onclick="openAddChipModal()">➕ 新增自訂食物按鈕</button>
@@ -191,7 +216,7 @@ body{background:var(--bg-color);color:var(--text-dark);display:flex;justify-cont
 <div class="input-group"><label>吃掉的水果 (份)</label><input type="number" id="eat-fruit" class="input-control" value="0" min="0" step="0.5"></div>
 <div class="input-group"><label>吃掉的蔬菜 (份)</label><input type="number" id="eat-veg" class="input-control" value="0" min="0" step="0.5"></div>
 </div><div style="display:grid;grid-template-columns:1fr 1fr;gap:0 10px"><div class="input-group"><label>🧈 本次是否為炸物？</label><label class="radio-label"><input type="checkbox" id="eat-fried"> 是，計入炸物額度</label></div>
-<div class="input-group"><label>🍳 烹調方式</label><select id="cooking-method" class="input-control"><option value="">未指定</option><option>煎炒</option><option>烤</option><option>燉</option><option>煮湯</option><option>炸</option><option>其他</option></select></div></div>
+<div class="input-group"><label>🍳 烹調方式</label><select id="cooking-method" class="input-control"><option value="">未指定</option><option>煎炒</option><option>重油（宮保／三杯／蔥爆）</option><option>烤</option><option>燉</option><option>煮湯</option><option>炸</option><option>其他</option></select></div></div>
 <div class="modal-actions"><button class="btn-outline" onclick="resetDietTarget()">重置當日飲食</button><button class="btn-green btn-fill" onclick="saveDiet()">確認新增</button></div>
 </div></div>
 
@@ -393,10 +418,15 @@ function renderBackupReminder(){const el=document.getElementById('backup-reminde
 
 /* Water */
 let tempWaterEntries=[];
-function openWaterModal(){tempWaterEntries=[...dailyData.waterEntries];if(!tempWaterEntries.length||tempWaterEntries[tempWaterEntries.length-1]!=='')tempWaterEntries.push('');renderWaterRows();openModal('waterModal')}
+function openWaterModal(){renderWaterPresets();tempWaterEntries=[...dailyData.waterEntries];if(!tempWaterEntries.length||tempWaterEntries[tempWaterEntries.length-1]!=='')tempWaterEntries.push('');renderWaterRows();openModal('waterModal')}
 function renderWaterRows(){document.getElementById('water-inputs-container').innerHTML=tempWaterEntries.map((a,i)=>`<div class="water-row"><span style="font-size:14px;color:var(--text-light)">飲水量</span><input type="number" class="input-control" value="${a}" oninput="handleWaterInput(${i},this)"><button class="del-btn" onclick="removeWaterRow(${i})">🗑</button></div>`).join('');document.getElementById('modal-water-total').innerText=tempWaterEntries.reduce((x,y)=>x+Number(y||0),0)}
 function handleWaterInput(i,el){tempWaterEntries[i]=el.value;document.getElementById('modal-water-total').innerText=tempWaterEntries.reduce((x,y)=>x+Number(y||0),0);if(i===tempWaterEntries.length-1&&el.value!==''){tempWaterEntries.push('');const j=tempWaterEntries.length-1;document.getElementById('water-inputs-container').insertAdjacentHTML('beforeend',`<div class="water-row"><span style="font-size:14px;color:var(--text-light)">飲水量</span><input type="number" class="input-control" value="" oninput="handleWaterInput(${j},this)"><button class="del-btn" onclick="removeWaterRow(${j})">🗑</button></div>`)}}
 function removeWaterRow(i){tempWaterEntries.splice(i,1);if(!tempWaterEntries.length||tempWaterEntries[tempWaterEntries.length-1]!=='')tempWaterEntries.push('');renderWaterRows()}
+let waterPresets=JSON.parse(localStorage.getItem('health_water_presets')||'null')||[{name:'',ml:300},{name:'',ml:1000}];
+function saveWaterPresets(){localStorage.setItem('health_water_presets',JSON.stringify(waterPresets))}
+function renderWaterPresets(){const g=document.getElementById('water-preset-group');if(!g)return;g.innerHTML=waterPresets.length?waterPresets.map((p,i)=>`<div class="chip" style="font-size:14px;padding:6px 10px"><div style="cursor:pointer" onclick="quickAddWater(${Number(p.ml)})">+ 💧 ${p.name?escapeHTML(p.name)+' ':''}${Number(p.ml)} ml</div><span class="delete-chip-btn" onclick="deleteWaterPreset(${i})">×</span></div>`).join(''):'<div class="small-note">沒有快捷按鈕，點下方新增</div>'}
+function addWaterPreset(){const ml=Number(document.getElementById('new-water-ml').value),name=document.getElementById('new-water-name').value.trim();if(!(ml>0))return alert('請輸入水量 (ml)');waterPresets.push({name,ml});waterPresets.sort((a,b)=>a.ml-b.ml);saveWaterPresets();document.getElementById('new-water-ml').value='';document.getElementById('new-water-name').value='';renderWaterPresets()}
+function deleteWaterPreset(i){const p=waterPresets[i];if(!confirm(`確定刪除「${p.name?p.name+' ':''}${p.ml} ml」按鈕？`))return;waterPresets.splice(i,1);saveWaterPresets();renderWaterPresets()}
 function quickAddWater(v){let i=tempWaterEntries.findIndex(x=>x==='');if(i<0){tempWaterEntries.push(v)}else tempWaterEntries[i]=v;if(tempWaterEntries[tempWaterEntries.length-1]!=='')tempWaterEntries.push('');renderWaterRows()}
 function saveWater(){dailyData.waterEntries=tempWaterEntries.filter(v=>v!==''&&Number(v)>0).map(Number);saveData();closeModal('waterModal')}
 
@@ -415,14 +445,51 @@ function resetPoop(){document.getElementById('input-poop-count').value=0}
 function savePoop(){dailyData.poop={count:parseInt(document.getElementById('input-poop-count').value)||0,status:document.querySelector('input[name="poop-status"]:checked').value,note:document.getElementById('input-poop-note').value};saveData();closeModal('poopModal')}
 
 /* Diet BOM */
-function toggleDecoderInputs(){const t=document.getElementById('decoder-type').value;document.getElementById('standard-bom-inputs').style.display=(t==='rosong'||t==='pie')?'none':'block';document.getElementById('rosong-input').style.display=t==='rosong'?'block':'none';document.getElementById('pie-input').style.display=t==='pie'?'block':'none';document.getElementById('general-input').style.display=t==='general'?'block':'none';document.getElementById('dec-sugar').style.display=(t==='snack_sugar'||t==='snack_protein'||t==='pastry_general'||t==='pastry_yolk'||t==='dried_fruit')?'block':'none';document.getElementById('dec-protein').style.display=(t==='general'||t==='snack_protein'||t==='pastry_general'||t==='pastry_yolk')?'block':'none';document.getElementById('dec-fat').style.display=(t!=='dried_fruit')?'block':'none'}
+const DIETITIAN_FOODS=[
+{name:'白飯',unit:'1碗',c:4},{name:'米湯',unit:'1碗',c:1},{name:'南瓜',unit:'半碗',c:1},
+{name:'握壽司',unit:'3個',c:1,m:1},{name:'虎皮蛋皮壽司',unit:'2個',c:1,m:1},
+{name:'飯糰（4指寬×2/3手掌）',unit:'1個',c:4,m:1},{name:'水煎包',unit:'1個',c:2,m:1},
+{name:'7-11 肉鬆御飯糰',unit:'1個',c:2,m:1},{name:'全家 清酒蒸蛤蜊烤飯糰',unit:'1個',c:2,m:1},{name:'全家 大口義式香草雞腿排飯糰',unit:'1個',c:3,m:2},
+{name:'蛋白烤雞',unit:'1份',c:3,m:2},{name:'豆漿燕麥飲',unit:'1瓶',c:1,m:1},
+{name:'燉飯',unit:'3湯匙',c:1,m:0.5},{name:'牛肉串的麵包',unit:'2片掌心大',c:1},
+{name:'肉（秤重）',unit:'30g',m:1},{name:'手掌大肉片',unit:'2片',m:1},{name:'橢圓肉片',unit:'3片',m:1},{name:'碎小肉片',unit:'半碗',m:2},
+{name:'豆乾',unit:'35g',m:1},{name:'鰻魚',unit:'1片',m:3},{name:'炸排骨（掌心大）',unit:'1塊',m:3,note:'炸的油脂已含在內'},
+{name:'文旦',unit:'5片',f:1},{name:'大白柚／紅柚',unit:'3片',f:1},
+{name:'超商草莓吐司',unit:'1份',c:2,f:1},{name:'蛋糕',unit:'50g',c:0.5,m:1,f:0.5},
+{name:'派類',unit:'2指寬×食指高',c:0.5,m:1,f:1},{name:'羅宋麵包',unit:'456 kcal',c:4,m:2,f:0.5,kcal:456}
+];
+let customFixedFoods=JSON.parse(localStorage.getItem('health_fixed_foods')||'[]'),pendingDecode=null;
+function allFixedFoods(){return[...DIETITIAN_FOODS,...customFixedFoods]}
+function servingText(o){const p=[];if(o.c)p.push(`${formatNumber(o.c)}主`);if(o.m)p.push(`${formatNumber(o.m)}肉`);if(o.f)p.push(`${formatNumber(o.f)}果`);if(o.v)p.push(`${formatNumber(o.v)}菜`);return p.join(' ')||'0'}
+function renderFixedFoods(){const sel=document.getElementById('fixed-food');if(!sel)return;const keep=sel.value;const n=DIETITIAN_FOODS.length;sel.innerHTML=`<optgroup label="👩‍⚕️ 營養師建議">${DIETITIAN_FOODS.map((o,i)=>`<option value="${i}">${escapeHTML(o.name)}｜${escapeHTML(o.unit)}＝${servingText(o)}</option>`).join('')}</optgroup>${customFixedFoods.length?`<optgroup label="⭐ 我新增的">${customFixedFoods.map((o,i)=>`<option value="${n+i}">${escapeHTML(o.name)}｜${escapeHTML(o.unit)}＝${servingText(o)}</option>`).join('')}</optgroup>`:''}`;if(keep!==''&&Number(keep)<allFixedFoods().length)sel.value=keep;document.getElementById('fixed-custom-list').innerHTML=customFixedFoods.length?customFixedFoods.map((o,i)=>`<div><span>${escapeHTML(o.name)}｜${escapeHTML(o.unit)}＝${servingText(o)}</span><span class="delete-chip-btn" onclick="deleteFixedFood(${i})">×</span></div>`).join(''):'<div class="small-note" style="border:none">還沒有自己新增的食物</div>';updateFixedUnit()}
+function updateFixedUnit(){const o=allFixedFoods()[Number(document.getElementById('fixed-food').value)||0];if(!o)return;const q=document.getElementById('fixed-qty');if(o.kcal){document.getElementById('fixed-qty-label').innerText='本次熱量';document.getElementById('fixed-unit').innerText='kcal';q.value=o.kcal;q.step=1}else{document.getElementById('fixed-qty-label').innerText='吃了';document.getElementById('fixed-unit').innerText=`份（1份＝${o.unit}）`;q.value=1;q.step=0.5}document.getElementById('fixed-food-desc').innerText=`${o.unit} ＝ ${servingText(o)}${o.kcal?'，依熱量比例換算':''}${o.note?'｜'+o.note:''}`}
+function addFixedFood(){const name=document.getElementById('nf-name').value.trim(),unit=document.getElementById('nf-unit').value.trim()||'1份';if(!name)return alert('請輸入食物名稱');const o={name,unit,c:Number(document.getElementById('nf-c').value)||0,m:Number(document.getElementById('nf-m').value)||0,f:Number(document.getElementById('nf-f').value)||0,v:Number(document.getElementById('nf-v').value)||0};if(!o.c&&!o.m&&!o.f&&!o.v)return alert('請至少輸入一種份數');customFixedFoods.push(o);localStorage.setItem('health_fixed_foods',JSON.stringify(customFixedFoods));['nf-name','nf-unit','nf-c','nf-m','nf-f','nf-v'].forEach(id=>document.getElementById(id).value='');renderFixedFoods();document.getElementById('fixed-food').value=String(DIETITIAN_FOODS.length+customFixedFoods.length-1);updateFixedUnit()}
+function deleteFixedFood(i){if(!confirm(`確定刪除「${customFixedFoods[i].name}」？`))return;customFixedFoods.splice(i,1);localStorage.setItem('health_fixed_foods',JSON.stringify(customFixedFoods));renderFixedFoods()}
+function updateBasisLabel(){const b=document.getElementById('dec-basis').value,p=document.getElementById('dec-portion');document.getElementById('dec-portion-unit').innerText=b==='100'?'g／ml':'份';p.value=b==='100'?100:1;p.step=b==='100'?1:0.5}
+const DEC_RULES={general:'主＝碳水÷15（糖含在碳水內，不另算水果）｜肉＝「蛋白質÷7」「脂肪÷7」取大',snack_sugar:'主＝(碳水−糖)÷15｜肉＝脂肪÷7｜果＝糖÷15',snack_protein:'主＝(碳水−糖)÷15｜肉＝「蛋白質÷7」「脂肪÷7」取大｜果＝糖÷15',pastry_general:'主＝(碳水−糖)÷15｜肉＝脂肪÷7｜果＝糖÷15',pastry_yolk:'主＝(碳水−糖)÷15｜肉＝脂肪÷10｜果＝糖÷15',dried_fruit:'果＝碳水÷15'};
+function toggleDecoderInputs(){const t=document.getElementById('decoder-type').value,fixed=t==='fixed';document.getElementById('standard-bom-inputs').style.display=fixed?'none':'block';document.getElementById('fixed-input').style.display=fixed?'block':'none';if(fixed)renderFixedFoods();const show=(id,on)=>document.getElementById(id).style.display=on?'block':'none';show('dec-sugar',['snack_sugar','snack_protein','pastry_general','pastry_yolk'].includes(t));show('dec-protein',['general','snack_protein'].includes(t));show('dec-fat',t!=='dried_fruit');const note=document.getElementById('dec-rule-note');if(note)note.innerText=(DEC_RULES[t]||'')+(DEC_RULES[t]?'\n取整：≥1 時小數≥0.7 進位、否則捨去；不到 1 以 0.5 為單位':'');document.getElementById('decoder-result').style.display='none';pendingDecode=null}
 function roundServing(x){x=Number(x)||0;const e=1e-9;if(x<1){if(x>=0.7-e)return 1;if(x>=0.3-e)return 0.5;return 0}const i=Math.floor(x+e),d=x-i;return d>=0.7-e?i+1:i}
 function runDecoder(){
-const type=document.getElementById('decoder-type').value;const rh=n=>Math.round(n*2)/2;let c=0,m=0,f=0,log='';
-if(type==='rosong'){const kcal=Number(document.getElementById('dec-rosong-kcal').value)||0;if(kcal<=0)return alert('請輸入羅宋麵包熱量');const ratio=kcal/456;c=rh(4*ratio);m=rh(2*ratio);f=rh(.5*ratio);log=`[羅宋麵包 BOM]\n456 kcal = 4主 + 2肉 + 0.5果\n本次 ${kcal} kcal → ${c}主 + ${m}肉 + ${f}果`;document.getElementById('dec-rosong-kcal').value=''}
-else if(type==='pie'){const serving=Number(document.getElementById('dec-pie-serving').value)||0;if(serving<=0)return alert('請輸入派類份量');c=rh(.5*serving);m=rh(1*serving);f=rh(1*serving);log=`[派類 BOM]\n2指寬 × 食指高 = 0.5主 + 1肉 + 1果\n本次 ${serving}份 → ${c}主 + ${m}肉 + ${f}果`;document.getElementById('dec-pie-serving').value=1}
-else{const carbs=Number(document.getElementById('dec-carbs').value)||0,protein=Number(document.getElementById('dec-protein').value)||0,fat=Number(document.getElementById('dec-fat').value)||0,sugar=Number(document.getElementById('dec-sugar').value)||0;if(sugar>carbs&&type!=='dried_fruit')return alert('糖不應大於總碳水，請確認營養標示');const starch=Math.max(0,carbs-sugar);/* v1.5.4：總碳水已包含糖，糖改算水果後要從主食扣掉，避免重複計算 */if(type==='general'){const pt=Number(document.getElementById('dec-portion').value)||1,C=carbs*pt,P=protein*pt,F=fat*pt,cRaw=C/15,mP=P/7,mF=F/7,mRaw=Math.max(mP,mF);c=roundServing(cRaw);m=roundServing(mRaw);f=0;const kcal=Math.round(C*4+P*4+F*9),est=Math.round(c*70+m*75);log=`[日常飲食｜${pt} 份]\n🍚 主食：碳水 ${r2(C)}g ÷15 = ${cRaw.toFixed(2)} → ${c}主\n🥩 肉類：蛋白質÷7 = ${mP.toFixed(2)}｜脂肪÷7 = ${mF.toFixed(2)}\n　　取較大 ${mRaw.toFixed(2)} → ${m}肉\n🍎 水果：糖已含在碳水內，不另計\n📏 取整：≥1 小數≥0.7進位；<1 以0.5為單位\n🔥 驗算：標示約 ${kcal} kcal｜份數換算約 ${est} kcal`;document.getElementById('dec-portion').value=1}else if(type==='dried_fruit'){f=rh(carbs/15);log=`[純果乾]\n🍎 水果：碳水 ${carbs}g ÷ 15 → ${f}果`}else if(type==='snack_sugar'){c=rh(starch/15);m=rh(fat/7);f=rh(sugar/15);log=`[含糖零食]\n🍚 主食（碳水−糖）${c}主\n🥩 肉類 ${m}肉\n🍎 水果 ${f}果（糖15g=1果）`}else if(type==='snack_protein'){c=rh(starch/15);m=rh((protein+fat)/7);f=rh(sugar/15);log=`[高蛋白零食]\n🍚 主食（碳水−糖）${c}主\n🥩 肉類 ${m}肉\n🍎 水果 ${f}果（糖15g=1果）`}else if(type==='pastry_general'){c=rh(starch/15);m=rh(fat/7);f=rh(sugar/15);log=`[一般糕餅]\n🍚 主食（碳水−糖）${c}主\n🥩 肉類 ${m}肉\n🍎 水果 ${f}果（糖15g=1果）`}else{c=rh(starch/15);m=rh(fat/10);f=rh(sugar/15);log=`[蛋黃酥／月餅]\n🍚 主食（碳水−糖）${c}主\n🥩 肉類 ${m}肉\n🍎 水果 ${f}果（糖15g=1果）`}}
-if(c)document.getElementById('eat-carbs').value=(Number(document.getElementById('eat-carbs').value)||0)+c;if(m)document.getElementById('eat-meat').value=(Number(document.getElementById('eat-meat').value)||0)+m;if(f)document.getElementById('eat-fruit').value=(Number(document.getElementById('eat-fruit').value)||0)+f;alert(`BOM 運算完成！\n--------------------\n${log}`);['dec-carbs','dec-protein','dec-fat','dec-sugar'].forEach(id=>document.getElementById(id).value='')}
+const type=document.getElementById('decoder-type').value,rh=n=>Math.round(n*2)/2,RS=roundServing;let c=0,m=0,f=0,v=0,log='',name='';
+if(type==='fixed'){const o=allFixedFoods()[Number(document.getElementById('fixed-food').value)||0],qty=Number(document.getElementById('fixed-qty').value)||0;if(!o)return;if(qty<=0)return alert(o.kcal?'請輸入熱量':'請輸入數量');const ratio=o.kcal?qty/o.kcal:qty;c=rh((o.c||0)*ratio);m=rh((o.m||0)*ratio);f=rh((o.f||0)*ratio);v=rh((o.v||0)*ratio);name=o.name;log=`📏 營養師指定｜${o.name}\n${o.unit} ＝ ${servingText(o)}\n本次 ${o.kcal?qty+' kcal（'+ratio.toFixed(2)+' 倍）':qty+' 份'} → 四捨五入到 0.5`}
+else{
+const basis=document.getElementById('dec-basis').value,qty=Number(document.getElementById('dec-portion').value)||0;if(qty<=0)return alert('請輸入吃了多少');const mul=basis==='100'?qty/100:qty;
+const raw=k=>Number(document.getElementById(k).value)||0,C=raw('dec-carbs')*mul,S=raw('dec-sugar')*mul,P=raw('dec-protein')*mul,F=raw('dec-fat')*mul;
+if(!C&&!P&&!F)return alert('請輸入營養標示');
+const useSugar=['snack_sugar','snack_protein','pastry_general','pastry_yolk'].includes(type);if(useSugar&&S>C)return alert('糖不應大於總碳水，請確認營養標示');
+const d=n=>n.toFixed(2),st=Math.max(0,C-(useSugar?S:0));
+const head=`${basis==='100'?`每100g標示 × ${qty}g`:`每份標示 × ${qty}份`}`;
+if(type==='general'){const mP=P/7,mF=F/7;c=RS(C/15);m=RS(Math.max(mP,mF));log=`🍱 日常飲食｜${head}\n🍚 碳水 ${d(C)}÷15 = ${d(C/15)} → ${c}主\n🥩 蛋白質÷7 = ${d(mP)}｜脂肪÷7 = ${d(mF)} → 取大 ${m}肉\n🍎 糖已含在碳水內，不另算水果`}
+else if(type==='dried_fruit'){f=RS(C/15);log=`🍎 純果乾｜${head}\n碳水 ${d(C)}÷15 = ${d(C/15)} → ${f}果`}
+else{const lab={snack_sugar:'🍩 含糖零食',snack_protein:'🥩 高蛋白零食',pastry_general:'🥮 一般糕餅',pastry_yolk:'🌕 蛋黃酥／月餅'}[type];c=RS(st/15);f=RS(S/15);let ml;if(type==='snack_protein'){const mP=P/7,mF=F/7;m=RS(Math.max(mP,mF));ml=`蛋白質÷7 = ${d(mP)}｜脂肪÷7 = ${d(mF)} → 取大 ${m}肉`}else{const div=type==='pastry_yolk'?10:7;m=RS(F/div);ml=`脂肪 ${d(F)}÷${div} = ${d(F/div)} → ${m}肉`}log=`${lab}｜${head}\n🍚 (碳水−糖) ${d(st)}÷15 = ${d(st/15)} → ${c}主\n🥩 ${ml}\n🍎 糖 ${d(S)}÷15 = ${d(S/15)} → ${f}果`}
+const kcal=Math.round(C*4+P*4+F*9),est=Math.round(c*70+m*75+f*60);log+=`\n🔥 驗算：標示約 ${kcal} kcal｜份數換算約 ${est} kcal`}
+pendingDecode={c,m,f,v,name};
+const box=document.getElementById('decoder-result');box.style.display='block';
+box.innerHTML=`<div class="res-big">${servingText({c,m,f,v})}</div><div class="res-log">${escapeHTML(log)}</div><div class="btn-row"><button class="btn-outline" onclick="cancelDecode()">取消</button><button class="btn-outline" style="color:var(--primary-green);border-color:var(--primary-green)" onclick="saveDecodeAsChip()">💾 存成按鈕</button><button style="background:var(--primary-green);color:#fff;border:none;font-weight:bold" onclick="applyDecode()">✅ 帶入</button></div>`}
+function clearDecoderInputs(){['dec-carbs','dec-protein','dec-fat','dec-sugar'].forEach(id=>document.getElementById(id).value='');updateBasisLabel();updateFixedUnit()}
+function cancelDecode(){pendingDecode=null;document.getElementById('decoder-result').style.display='none'}
+function applyDecode(){if(!pendingDecode)return;const p=pendingDecode;quickAddDiet(p.c,p.m,p.f,p.v);cancelDecode();clearDecoderInputs()}
+function saveDecodeAsChip(){if(!pendingDecode)return;const p=pendingDecode;openAddChipModal();document.getElementById('custom-chip-name').value=p.name||'';document.getElementById('custom-chip-c').value=p.c;document.getElementById('custom-chip-m').value=p.m;document.getElementById('custom-chip-f').value=p.f;document.getElementById('custom-chip-v').value=p.v}
 function openDietModal(){
 const now=new Date();let meal='morning',hint='';
 if(dailyData.lastMealTime){const diff=(now-new Date(dailyData.lastMealTime))/3600000;if(diff<3){meal=dailyData.lastMealType||'morning';hint='💡 距離上次進食不到3小時，自動歸類至同一餐'}}
@@ -441,6 +508,12 @@ const c=Number(document.getElementById('eat-carbs').value)||0,m=Number(document.
 const fried=document.getElementById('eat-fried').checked,method=document.getElementById('cooking-method').value;
 if(fried){const tot=Number(dailyData.friedMeat||0)+m;if(tot>2&&!confirm(`⚠️ 炸物一天最多代替2肉，本日累計將達 ${formatNumber(tot)} 肉。仍要儲存嗎？`))return;if(dailyData.travelMode!=='normal'&&!(Number(dailyData.friedMeat||0)>0)&&countTravelFriedDays()>=2&&!confirm('⚠️ 這趟出國已有 2 天吃炸物（上限 2 天），仍要儲存嗎？'))return}
 if(!c&&!m&&!f&&!v)return alert('請先輸入份數');
+{const q=(dailyData.meals||emptyMeals())[meal]||{c:0},warns=[],tc=r2(Number(q.c||0)+c);
+if(['morning','noon','night'].includes(meal)&&tc>4)warns.push(`🍚 這一餐主食將達 ${formatNumber(tc)} 份（一餐澱粉最多 4 份）`);
+if(meal==='night'&&f>0)warns.push('🍎 晚餐有水果／含糖食物（有糖的食物盡量白天吃）');
+if(method==='重油（宮保／三杯／蔥爆）')warns.push('🧈 重油料理：每 2 肉要多扣 1 肉平衡油脂，肉類有加進去嗎？');
+if(fried||method==='炸')warns.push('🍗 炸物：營養師建議先避免；掌心大炸排骨扣 3 肉平衡油脂');
+if(warns.length&&!confirm(`⚠️ 這一餐提醒：\n\n${warns.join('\n')}\n\n仍要儲存嗎？`))return}
 applyDietDelta(meal,c,m,f,v,1);
 if(fried){dailyData.friedUsed=true;dailyData.friedMeat=r2(Number(dailyData.friedMeat||0)+m)}
 const nowIso=new Date().toISOString();dailyData.dietEntries.push({id:newEntryId(),time:nowIso,meal,c,m,f,v,fried,method});
@@ -516,7 +589,7 @@ function openSportHistory(){showHistory('🏃 運動歷史',getAllHistory().filt
 function switchTab(id,el){document.querySelectorAll('.tab-content,.tab-btn').forEach(n=>n.classList.remove('active'));document.getElementById(id).classList.add('active');el.classList.add('active')}
 
 /* Backup */
-function exportData(){const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('health_'))d[k]=localStorage.getItem(k)}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.download=`健康紀錄備份_v1.6.4_${formatDate(new Date())}.json`;a.click();localStorage.setItem('hb_last_export',String(Date.now()));renderBackupReminder()}
+function exportData(){const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('health_'))d[k]=localStorage.getItem(k)}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.download=`健康紀錄備份_v1.6.5_${formatDate(new Date())}.json`;a.click();localStorage.setItem('hb_last_export',String(Date.now()));renderBackupReminder()}
 function importData(e){const r=new FileReader();r.onload=function(ev){try{const d=JSON.parse(ev.target.result);let c=0;for(const k in d)if(k.startsWith('health_')){localStorage.setItem(k,d[k]);c++}alert(`✅ 成功還原 ${c} 筆資料！`);location.reload()}catch(err){alert('❌ 檔案格式錯誤！')}};if(e.target.files[0])r.readAsText(e.target.files[0]);e.target.value=''}
 
 // v1.5.4: iOS Safari / 主畫面 PWA 返回前景與跨午夜同步
@@ -542,7 +615,7 @@ document.getElementById('date-selector').value=currentDateStr;changeDate(current
 </script>
 
 <script>
-/* v1.6.4：安裝到桌面 + 新版本自動提醒（需放在 https 網站，例如 GitHub Pages） */
+/* v1.6.5：安裝到桌面 + 新版本自動提醒（需放在 https 網站，例如 GitHub Pages） */
 let deferredInstall=null,waitingWorker=null;
 function isStandalone(){return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}
 function renderInstallUI(){const btn=document.getElementById('install-btn'),tip=document.getElementById('install-tip');if(!btn||!tip)return;btn.style.display='none';tip.style.display='none';if(isStandalone())return;const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);if(deferredInstall){btn.style.display='block';return}tip.style.display='block';if(!/^https?:$/.test(location.protocol))tip.innerText='📲 目前是直接開啟檔案，無法安裝。請把整個資料夾放到 GitHub Pages 等網站，用網址開啟後就能安裝到桌面。';else if(/SamsungBrowser/i.test(navigator.userAgent))tip.innerText='📲 三星瀏覽器：點網址列右邊的「⬇️」安裝圖示；沒有的話點右下「≡」→「新增頁面至」→「主畫面」。也可以改用 Chrome 開啟。';else if(ios)tip.innerText='📲 iPhone：用 Safari 開啟 → 點下方「分享」→「加入主畫面」即可安裝。';else tip.innerText='📲 若沒看到安裝按鈕：點瀏覽器右上「⋮」→「安裝應用程式」或「加到主畫面」。'}
